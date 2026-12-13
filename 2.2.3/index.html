@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="大统领2：春秋纪元 — 2035 年架空春秋大陆 3D 大战略游戏。">
+  <title>大统领2：春秋纪元</title>
+  <meta name="theme-color" content="#0b0d0c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d0c' stroke='%23c9a24a' stroke-width='2'/%3E%3Ctext x='32' y='47' font-family='serif' font-size='44' text-anchor='middle' fill='%23e8c878'%3E永%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/v21.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="map-canvas" aria-label="世界地图"></canvas>
+  <div id="map-labels"></div>
+  <div id="map-vignette"></div>
+  <div id="map-grain"></div>
+
+  <!-- 全屏入口 -->
+  <div id="fullscreen-gate">
+    <div class="fs-seal">永</div>
+    <div class="fs-title">大统领2 · 春秋纪元</div>
+    <div class="fs-hint">点击屏幕以进入全屏</div>
+    <div class="fs-note">全屏模式是正常游戏的唯一方式。进入后按 Esc 退出全屏；无论在菜单还是游戏中，都会显示恢复全屏遮罩。</div>
+  </div>
+
+  <!-- 退出全屏遮罩 -->
+  <div id="fs-pause-overlay" class="hidden">
+    <div class="fsp-box">
+      <div class="fsp-seal">永</div>
+      <div class="fsp-title">全屏已中断</div>
+      <div class="fsp-text">恢复全屏后继续游戏。点击屏幕恢复全屏。</div>
+    </div>
+  </div>
+
+  <!-- 载入 -->
+  <div id="loading" class="hidden">
+    <div class="brand">大统领<span class="thin">2</span></div>
+    <div class="sub">THE LEADER II · 春秋纪元 · 2035</div>
+    <div class="bar"><i id="loading-bar"></i></div>
+    <div class="tip" id="loading-tip">正在展开春秋大陆…</div>
+  </div>
+
+  <!-- 主菜单 -->
+  <div id="main-menu" class="screen hidden">
+    <div class="memorial">
+      <span class="line"></span>
+      <span class="txt">春秋纪元 · 国家档案</span>
+    </div>
+    <h1>大<span class="thin">统</span>领<span class="ver-mark">2</span></h1>
+    <div class="en-title">The Leader II: Spring and Autumn</div>
+    <div class="lede">
+      2035 年，周室共主之名犹在，二十二个诸侯国已在长夏战争的废墟上亮出獠牙。
+      你将成为一国的最高决策者，在十年之内，用工业、外交、情报与军队，
+      把一个名字写进春秋大陆的历史。
+    </div>
+    <div class="menu-actions">
+      <button class="btn primary" id="btn-new-game"><span class="ico" data-icon="play"></span>新 游 戏</button>
+      <button class="btn" id="btn-continue"><span class="ico" data-icon="save"></span>浏 览 存 档</button>
+      <button class="btn" id="btn-encyclopedia"><span class="ico" data-icon="book"></span>世 界 百 科</button>
+      <button class="btn" id="btn-settings"><span class="ico" data-icon="settings"></span>设 置</button>
+      <button class="btn ghost" id="btn-credits"><span class="ico" data-icon="info"></span>制 作 名 单</button>
+    </div>
+    <div class="version">VERSION 2.2.3 · BUILD 2035.01 · SINGLE PLAYER</div>
+    <div class="credits">
+      <b>大统领2：春秋纪元</b><br>
+      架空历史 · 人物与事件均为虚构
+    </div>
+  </div>
+
+  <!-- 国家选择 -->
+  <div id="country-select" class="screen hidden">
+    <div class="cs-head">
+      <div class="back">
+        <button class="icon-btn" id="btn-cs-back" title="返回"><span data-icon="back"></span></button>
+        <div class="cs-title">选择国家<span class="en">SELECT YOUR NATION</span></div>
+      </div>
+      <div class="cs-filters" id="cs-filters"></div>
+    </div>
+    <div class="cs-list" id="cs-country-list"></div>
+    <div class="cs-card" id="cs-detail"></div>
+    <div class="cs-bottom">
+      <div class="hint">选择国家后，点击“就任大统领”开始游戏。不同国家的初始局势、内阁与国策树各不相同。</div>
+      <div class="actions">
+        <div class="difficulty-pick" id="cs-difficulty"></div>
+        <button class="btn primary" id="btn-start-game">就 任 大 统 领 <span class="ico" data-icon="arrow-right"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 游戏 -->
+  <div id="game" class="hidden">
+    <header id="topbar">
+      <div class="country-chip clickable" id="top-country-chip" title="查看国家介绍">
+        <span class="flag" id="top-flag"></span>
+        <div>
+          <div class="name" id="top-country">赫国</div>
+          <div class="ideology" id="top-ideology">总统制 · 大赫共和国</div>
+        </div>
+      </div>
+      <div class="date-block">
+        <button class="icon-btn" id="btn-pause" title="暂停/继续"><span data-icon="pause"></span></button>
+        <span class="date" id="top-date">2035.01.01</span>
+        <div class="speed-controls" id="speed-controls">
+          <button class="icon-btn" data-speed="1" title="1 档">1</button>
+          <button class="icon-btn" data-speed="2" title="2 档">2</button>
+          <button class="icon-btn" data-speed="3" title="3 档">3</button>
+          <button class="icon-btn" data-speed="4" title="4 档">4</button>
+          <button class="icon-btn" data-speed="5" title="5 档">5</button>
+        </div>
+        <div class="speed-pips" id="speed-pips"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="resources" id="top-resources"></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-tutorial" title="教程"><span data-icon="help"></span></button>
+        <button class="icon-btn" id="btn-game-menu" title="菜单"><span data-icon="menu"></span></button>
+      </div>
+    </header>
+
+    <aside id="left-panel">
+      <div id="province-panel"></div>
+    </aside>
+
+    <aside id="right-panel">
+      <div class="rp-head">
+        <div class="rp-tabs" id="rp-tabs">
+          <button class="rp-tab active" data-rp="alerts">警报</button>
+          <button class="rp-tab" data-rp="armies">军队</button>
+          <button class="rp-tab" data-rp="build">建设</button>
+          <button class="rp-tab" data-rp="research">研究</button>
+        </div>
+        <button class="icon-btn" id="btn-rp-collapse" title="收起"><span data-icon="chevron-right"></span></button>
+      </div>
+      <div class="rp-body scroll" id="rp-body"></div>
+    </aside>
+
+    <footer id="bottombar">
+      <div class="mode-group" id="map-modes">
+        <button class="mode-btn active" data-mode="political"><span data-icon="flag"></span>政治</button>
+        <button class="mode-btn" data-mode="terrain"><span data-icon="mountain"></span>地形</button>
+        <button class="mode-btn" data-mode="supply"><span data-icon="truck"></span>补给</button>
+        <button class="mode-btn" data-mode="resources"><span data-icon="gem"></span>资源</button>
+        <button class="mode-btn" data-mode="unrest"><span data-icon="flame"></span>动乱</button>
+        <button class="mode-btn" data-mode="diplomacy"><span data-icon="handshake"></span>外交</button>
+      </div>
+      <div class="main-actions" id="main-actions">
+        <button class="btn" data-open="economy"><span class="ico" data-icon="coins"></span>经济</button>
+        <button class="btn" data-open="politics"><span class="ico" data-icon="landmark"></span>政治</button>
+        <button class="btn" data-open="military"><span class="ico" data-icon="sword"></span>军事</button>
+        <button class="btn" data-open="diplomacy"><span class="ico" data-icon="handshake"></span>外交</button>
+        <button class="btn" data-open="research"><span class="ico" data-icon="flask"></span>科技</button>
+        <button class="btn" data-open="focus"><span class="ico" data-icon="target"></span>国策</button>
+      </div>
+      <div class="zoom-controls">
+        <button class="icon-btn" id="btn-zoom-in" title="放大"><span data-icon="plus"></span></button>
+        <button class="icon-btn" id="btn-zoom-out" title="缩小"><span data-icon="minus"></span></button>
+        <button class="icon-btn" id="btn-zoom-reset" title="复位"><span data-icon="compass"></span></button>
+      </div>
+    </footer>
+
+    <div id="tutorial-box-root"></div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="tooltip"></div>
+  <div id="toast-root"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
+
+

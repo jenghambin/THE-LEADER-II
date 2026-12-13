@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="description" content="《大统领2：春秋纪元》——一部架空历史大战略网页游戏。二十二国、八百七十六省、十年任期，在春秋大陆上重写秩序。">
+  <title>大统领2：春秋纪元 · The Leader II</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23090c12'/%3E%3Crect x='8' y='8' width='48' height='48' fill='none' stroke='%23c9a45c'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='34' fill='%23e7d8b8'%3E永%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/promo.css">
+</head>
+<body>
+  <div id="page-loader" aria-hidden="true">
+    <div class="loader-seal">永</div>
+    <div class="loader-line"></div>
+    <p>展开春秋大陆</p>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="返回顶部">
+      <span class="brand-seal">永</span>
+      <span class="brand-text"><b>大统领</b><i>II</i><small>THE LEADER</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#world">世界</a>
+      <a href="#systems">系统</a>
+      <a href="#preview">建模</a>
+      <a href="#archive">档案</a>
+    </nav>
+    <div class="header-actions">
+      <a class="ghost-btn" href="https://dtl2.netland.top/docs/docs.html">游戏文档</a>
+      <a class="gold-btn small" href="https://he.netland.top">开始游戏 <span>↗</span></a>
+    </div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="展开菜单" aria-expanded="false">☰</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span></span> 架空历史 · 大战略 · 网页游戏</p>
+          <h1>
+            <span class="title-main">大统领<span class="title-two">2</span></span>
+            <span class="title-sub">春秋纪元</span>
+          </h1>
+          <p class="hero-en">THE LEADER II · A GRAND STRATEGY OF THE SPRING AND AUTUMN</p>
+          <p class="lead">
+            2035 年，周室共主之名犹在，二十二个诸侯国已在长夏战争的废墟上亮出獠牙。
+            你将在一国之内执掌十年：以工业、外交、情报与军队，把自己的名字写进春秋大陆的历史。
+          </p>
+          <div class="hero-actions">
+            <a class="gold-btn large" href="https://he.netland.top">开始游戏 <span>↗</span></a>
+            <a class="outline-btn large" href="https://dtl2.netland.top/docs/docs.html">查看游戏文档</a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>22</dt><dd>诸侯国</dd></div>
+            <div><dt>876</dt><dd>可治理省份</dd></div>
+            <div><dt>111</dt><dd>历史事件</dd></div>
+            <div><dt>10</dt><dd>年任期</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-scene reveal" id="preview">
+          <div class="scene-frame">
+            <div class="scene-top">
+              <span class="live-dot"></span>
+              <span>实时建模预览</span>
+              <em>春秋大陆 · 2035</em>
+            </div>
+            <div class="scene-canvas-wrap">
+              <img class="scene-fallback" src="assets/hero-game.jpg" alt="春秋大陆三维地图预览">
+              <canvas id="preview-canvas" aria-label="可拖拽旋转的春秋大陆三维地图"></canvas>
+              <div class="scene-vignette" aria-hidden="true"></div>
+              <div class="scene-tip" id="preview-tip" hidden>
+                <b id="tip-province">—</b>
+                <span id="tip-country">—</span>
+              </div>
+              <div class="scene-corner tl"></div><div class="scene-corner tr"></div>
+              <div class="scene-corner bl"></div><div class="scene-corner br"></div>
+            </div>
+            <div class="scene-bottom">
+              <div class="scene-modes" role="group" aria-label="地图模式">
+                <button class="mode-btn active" data-mode="political">政治版图</button>
+                <button class="mode-btn" data-mode="terrain">地形起伏</button>
+              </div>
+              <div class="scene-hint"><span>拖动旋转</span><span>滚轮缩放</span><button id="preview-reset" type="button">复位</button></div>
+            </div>
+          </div>
+          <p class="scene-caption"><span>建模说明</span> 地图取自游戏内程序化六边形地形，省界、首都星与军标均按实机比例重绘。</p>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span>SCROLL TO EXPLORE</span>
+        <i></i>
+        <span>永琅 · 一名高中生</span>
+      </div>
+    </section>
+
+    <section class="stat-band" aria-label="游戏数据">
+      <div><b>7</b><span>政体</span></div>
+      <div><b>5</b><span>国际集团</span></div>
+      <div><b>51</b><span>科技</span></div>
+      <div><b>10</b><span>条事件链</span></div>
+      <div><b>8</b><span>海域</span></div>
+      <div><b>73</b><span>历史人物</span></div>
+    </section>
+
+    <section class="section world section-grid" id="world">
+      <div class="section-copy reveal">
+        <p class="section-kicker">I · THE WORLD</p>
+        <h2>礼崩乐坏之后，<br>谁来重写秩序？</h2>
+        <p>
+          2019 年“大断链”切断了旧全球化的主动脉，2027—2030 年的长夏战争又把西陆与东海拖入消耗。
+          2035 年，周室只剩共主之名；晋、楚、齐、秦、罗马各自举着秩序、法统与生存的旗帜。
+        </p>
+        <p>
+          赫国坐在东海与内陆的交界处：自由港、金融、精密制造，以及一条随时会被两大国踩碎的窄小海岸。
+          你是它的总统，也是它最后一点回旋余地。
+        </p>
+        <a class="text-link" href="https://dtl2.netland.top/docs/docs.html#world">阅读《春秋大陆通史》 <span>→</span></a>
+        <ol class="timeline">
+          <li><time>2019</time><div><b>大断链</b><p>供应链、算法协议与旧联盟同时失效。</p></div></li>
+          <li><time>2027–30</time><div><b>长夏战争</b><p>西陆与东海在四十八个月内耗尽一代人的积蓄。</p></div></li>
+          <li><time>2035</time><div><b>永琅协定</b><p>五大集团在废墟上承认彼此，却不承认彼此的未来。</p></div></li>
+        </ol>
+      </div>
+      <div class="world-visual reveal">
+        <div class="image-card tilt-card">
+          <img src="assets/menu.jpg" alt="大统领2主菜单与春秋大陆地图">
+          <div class="image-caption"><span>实机画面</span><b>主菜单 · 春秋大陆</b></div>
+        </div>
+        <div class="floating-note">
+          <span class="note-seal">史</span>
+          <p>“周室共主之名犹在，<br>而天下已无共主之实。”</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section systems" id="systems">
+      <div class="section-head reveal">
+        <p class="section-kicker">II · SYSTEMS</p>
+        <h2>每一个数字，<br>都是一次政治选择。</h2>
+        <p>不是四项资源的加减法。经济、政治、战争与外交共用一套因果链：工厂需要电，军队需要粮，选民需要面包，而邻国需要你的港口。</p>
+      </div>
+      <div class="system-grid">
+        <article class="system-card war reveal">
+          <div class="card-image"><img src="assets/war.jpg" alt="战争系统实机画面"><span class="card-tag">WAR</span></div>
+          <div class="card-body">
+            <p class="card-no">01</p>
+            <h3>战争：十天的战役，<br>十年的代价</h3>
+            <p>师级单位、十日军级战役、地形、补给、占领与和谈。攻下首都并不等于吞并全国——只有战争分数与谈判桌能决定边界。</p>
+            <ul><li>陆军 / 海军登陆 / 空军 / 核</li><li>白和、割地、赔款、迫降、吞并</li></ul>
+          </div>
+        </article>
+        <article class="system-card economy reveal">
+          <div class="card-image"><img src="assets/trade.jpg" alt="经济与贸易系统实机画面"><span class="card-tag">ECONOMY</span></div>
+          <div class="card-body">
+            <p class="card-no">02</p>
+            <h3>经济：从麦田到<br>全球供应链</h3>
+            <p>商品、建筑、预算、关税与贸易路线互相咬合。短缺会推高价格，价格会改变选票，选票会改变下一年的税率。</p>
+            <ul><li>14 类商品 / 建筑队列 / 手动贸易</li><li>预算、债务、通胀与生活水平</li></ul>
+          </div>
+        </article>
+        <article class="system-card politics reveal">
+          <div class="card-image"><img src="assets/peace.jpg" alt="外交与和平谈判实机画面"><span class="card-tag">POLITICS</span></div>
+          <div class="card-body">
+            <p class="card-no">03</p>
+            <h3>政治：选票、集团<br>与街头的请愿</h3>
+            <p>七大政体、五个政党、八个利益集团。改革不是按下按钮，而是用政治资本、合法性与街头支持换取一次制度转向。</p>
+            <ul><li>选举、联盟、请愿、法律事件</li><li>稳定、合法性、腐败、激进派</li></ul>
+          </div>
+        </article>
+        <article class="system-card intel reveal">
+          <div class="card-image"><img src="assets/navy.jpg" alt="海军与海域系统实机画面"><span class="card-tag">STATECRAFT</span></div>
+          <div class="card-body">
+            <p class="card-no">04</p>
+            <h3>国策：在列国之间<br>留一条退路</h3>
+            <p>集团、担保、军援、制裁与情报网络。小国不靠赢下每一场战争生存，而靠让每一场战争都变得不值得发动。</p>
+            <ul><li>五大集团 / 宣战关系 / AI 求和</li><li>科技树、国策树、成就与事件链</li></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section split-feature">
+      <div class="split-image reveal">
+        <img src="assets/hero-game.jpg" alt="春秋大陆三维地图与军队">
+        <div class="scanlines" aria-hidden="true"></div>
+      </div>
+      <div class="split-copy reveal">
+        <p class="section-kicker">III · THE MAP</p>
+        <h2>八百七十六个省，<br>没有一处是孤岛。</h2>
+        <p>六边形地形不是背景板。山脉降低补给，港口连接海域，铁路穿过平原，首都星落在国家的重心上。每一次占领都会改变下一回合的战线。</p>
+        <div class="feature-list">
+          <div><b>程序化地形</b><span>山脉、河流、森林、沼泽、城市与海岸，全部由种子生成。</span></div>
+          <div><b>单世界架构</b><span>地图、面板、军队与存档共享同一个世界对象，吞并、割地与读档不再分叉。</span></div>
+          <div><b>移动端可玩</b><span>横屏优先，支持单指拖动、双指缩放与紧凑面板；桌面布局不受影响。</span></div>
+        </div>
+        <a class="outline-btn" href="https://dtl2.netland.top/docs/docs.html#mechanics">查看完整机制说明</a>
+      </div>
+    </section>
+
+    <section class="section archive" id="archive">
+      <div class="archive-inner">
+        <div class="archive-copy reveal">
+          <p class="section-kicker">IV · THE ARCHIVE</p>
+          <h2>把这个世界，<br>连同年表与公式一起留下。</h2>
+          <p>七份公开文档：世界通史、列国志、人物志、机制论、公式浅释、事件设计论与新玩家入门。适合在开始游戏前读，也适合在输掉一场战争后读。</p>
+          <div class="archive-actions">
+            <a class="gold-btn" href="https://dtl2.netland.top/docs/docs.html">进入文档馆 <span>↗</span></a>
+            <a class="text-link" href="https://dtl2.netland.top/docs/paper/Da-Tong-Ling-2-Paper.pdf">下载游戏论文（PDF） <span>↓</span></a>
+          </div>
+        </div>
+        <div class="archive-list reveal">
+          <a href="https://dtl2.netland.top/docs/docs.html#world"><span>01</span><b>春秋大陆通史</b><i>WORLD-BIBLE</i></a>
+          <a href="https://dtl2.netland.top/docs/docs.html#countries"><span>02</span><b>列国志</b><i>COUNTRIES</i></a>
+          <a href="https://dtl2.netland.top/docs/docs.html#characters"><span>03</span><b>人物志</b><i>CHARACTERS</i></a>
+          <a href="https://dtl2.netland.top/docs/docs.html#mechanics"><span>04</span><b>机制论</b><i>MECHANICS</i></a>
+          <a href="https://dtl2.netland.top/docs/docs.html#formulas"><span>05</span><b>公式浅释</b><i>FORMULAS</i></a>
+          <a href="https://dtl2.netland.top/docs/docs.html#events"><span>06</span><b>事件设计论</b><i>EVENTS</i></a>
+          <a href="https://dtl2.netland.top/docs/docs.html#guide"><span>07</span><b>新玩家入门</b><i>GUIDE</i></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="cta-bg" aria-hidden="true"></div>
+      <div class="cta-inner reveal">
+        <p class="section-kicker">THE DECISION IS YOURS</p>
+        <h2>十年之后，<br>历史会记住哪一个名字？</h2>
+        <p>赫国只有八万常备军、一条自由港和一群不听话的盟友。但历史从不只奖励强者。</p>
+        <div class="hero-actions">
+          <a class="gold-btn large" href="https://he.netland.top">就任大统领 <span>↗</span></a>
+          <a class="outline-btn large" href="https://dtl2.netland.top/docs/docs.html">先读一遍档案</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="brand-seal">永</span><div><b>大统领2：春秋纪元</b><small>THE LEADER II · SPRING AND AUTUMN</small></div></div>
+    <p>架空历史作品。国家、人物、地名、事件与组织均为虚构，不对应现实。游戏为纯静态网页，无需安装。</p>
+    <div class="footer-meta"><span>制作：永琅 · 一名高中生</span><span>技术协作：DeepSeek</span><span>v2.2.3</span></div>
+  </footer>
+
+  <script src="assets/preview-data.js"></script>
+  <script type="module" src="assets/promo.js"></script>
+</body>
+</html>

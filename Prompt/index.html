@@ -1,0 +1,3704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>大统领 - 永琅游戏</title>
+    <style>
+        :root {
+            --gold: #d4a017;
+            --gold-light: #f0c850;
+            --gold-dark: #8a6a10;
+            --bg: #0a0a0a;
+            --panel: #1a1a1a;
+            --panel-border: #d4a017;
+            --text: #e8d8a0;
+            --text-dim: #888866;
+            --red: #c0392b;
+            --blue: #2980b9;
+            --green: #27ae60;
+            --yellow: #f39c12;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --ocean: #1a3a5c;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+            --btn-radius: 8px;
+            --font-serif: 'SimSun', 'STSong', '宋体', serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            font-family: var(--font-serif);
+            color: var(--text);
+            overflow: hidden;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .game-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+        }
+        .rotate-hint {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            z-index: 99999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        @media (orientation: portrait) {
+            .rotate-hint {
+                display: flex !important;
+            }
+            .game-container {
+                display: none !important;
+            }
+        }
+        @media (orientation: landscape) {
+            .rotate-hint {
+                display: none !important;
+            }
+            .game-container {
+                display: flex !important;
+            }
+        }
+        #home-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            z-index: 100;
+            cursor: pointer;
+            text-align: center;
+            padding: 20px;
+        }
+        #home-screen .main-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(212, 160, 23, 0.6), 0 4px 8px rgba(0, 0, 0, 0.8), 0 0 2px #fff, 0 0 2px #fff;
+            letter-spacing: 0.15em;
+            margin-bottom: 2rem;
+        }
+        #home-screen .subtitle {
+            font-size: 1rem;
+            color: var(--text-dim);
+            animation: breathe 2.5s ease-in-out infinite;
+            letter-spacing: 0.1em;
+        }
+        #home-screen .credit {
+            position: absolute;
+            bottom: 1.5rem;
+            font-size: 0.8rem;
+            color: #666644;
+            letter-spacing: 0.2em;
+        }
+        @keyframes breathe {
+            0%,
+            100% {
+                opacity: 0.35;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+        #loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            z-index: 90;
+        }
+        #loading-screen .progress-track {
+            width: 60%;
+            max-width: 400px;
+            height: 8px;
+            background: #1a1a1a;
+            border: 1px solid var(--gold-dark);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        #loading-screen .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 4px;
+            position: relative;
+        }
+        #loading-screen .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(90deg, transparent, transparent 6px, rgba(0, 0, 0, 0.2) 6px, rgba(0, 0, 0, 0.2) 8px);
+        }
+        #loading-screen .loading-text {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            letter-spacing: 0.3em;
+        }
+        #game-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: none;
+            flex-direction: column;
+            background: var(--bg);
+            z-index: 50;
+            padding: 0.5rem;
+            gap: 0.4rem;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            min-height: 40px;
+            flex-wrap: wrap;
+        }
+        .turn-info {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .turn-info .turn-num {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+        .resources-bar {
+            display: flex;
+            gap: 0.4rem;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            position: relative;
+        }
+        .resource-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 8px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            min-width: 56px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .resource-item .res-label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .resource-item .res-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            overflow: visible;
+        }
+        .resource-item .res-delta {
+            position: absolute;
+            top: -8px;
+            right: -4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.4s;
+        }
+        .resource-item .res-delta.show {
+            opacity: 1;
+            top: -16px;
+        }
+        .resource-item .res-delta.positive {
+            color: var(--success);
+        }
+        .resource-item .res-delta.negative {
+            color: var(--danger);
+        }
+        .res-money .res-value {
+            color: var(--gold);
+        }
+        .res-army .res-value {
+            color: #c0c0c0;
+        }
+        .res-tech .res-value {
+            color: #5bc0de;
+        }
+        .res-stab .res-value {
+            color: var(--green);
+        }
+        .res-stab .res-value.warn {
+            color: var(--yellow);
+            animation: blink 0.8s infinite;
+        }
+        .res-stab .res-value.danger {
+            color: var(--red);
+            animation: blink 0.5s infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.4;
+            }
+        }
+        .btn {
+            padding: 6px 12px;
+            border: 1px solid var(--gold);
+            border-radius: var(--btn-radius);
+            background: #1a1a1a;
+            color: var(--gold);
+            font-family: var(--font-serif);
+            font-size: 0.75rem;
+            cursor: pointer;
+            min-height: 36px;
+            min-width: 44px;
+            transition: all 0.15s ease;
+            box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5), inset 1px 1px 2px rgba(255, 255, 255, 0.05);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            white-space: normal;
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 100%;
+            padding: 8px 14px;
+        }
+        .btn:active {
+            transform: scale(0.94);
+            box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-red {
+            border-color: #aa4444;
+            color: #ff8888;
+            background: #2a1010;
+        }
+        .btn-green {
+            border-color: #44aa66;
+            color: #88ffaa;
+            background: #102a18;
+        }
+        .btn-gold-solid {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold-light);
+            font-weight: 700;
+        }
+        .btn-pending-badge {
+            position: relative;
+        }
+        .badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: var(--red);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            border: 1px solid #fff;
+        }
+        .tech-info-bar {
+            flex-shrink: 0;
+            font-size: 0.7rem;
+            color: var(--gold);
+            text-align: center;
+            padding: 2px 4px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 4px;
+            min-height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            overflow: visible;
+        }
+        .map-wrapper {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #050505;
+            border: 1px solid #1a1a1a;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        #map-grid {
+            display: grid;
+            gap: 1px;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 18/10;
+        }
+        .map-cell {
+            border: 1px solid #111;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.5rem;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+            background: var(--ocean);
+            border-radius: 1px;
+        }
+        .map-cell.land {
+            cursor: pointer;
+            box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.4);
+        }
+        .map-cell .building-icon {
+            font-size: 0.55rem;
+            pointer-events: none;
+            filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+        }
+        .map-cell.flying {
+            border-style: dashed;
+            border-color: #fff;
+            border-width: 2px;
+        }
+        .map-cell.highlight {
+            animation: cellPulse 0.5s ease;
+        }
+        @keyframes cellPulse {
+            0%,
+            100% {
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(2.5);
+            }
+        }
+        .map-cell.occupied-flash {
+            animation: flashOccupied 1.2s infinite;
+        }
+        @keyframes flashOccupied {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+            min-height: 40px;
+            flex-wrap: wrap;
+        }
+        .bottom-left-btns,
+        .bottom-right-btns {
+            display: flex;
+            gap: 0.3rem;
+            flex-wrap: wrap;
+        }
+        .country-name-display {
+            font-size: 0.85rem;
+            color: var(--gold);
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.1em;
+            flex-shrink: 0;
+            padding: 0 6px;
+            text-shadow: 0 0 8px rgba(212, 160, 23, 0.4);
+            white-space: nowrap;
+        }
+        .map-legend {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 0.55rem;
+            flex-shrink: 0;
+            padding: 2px 0;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            border: 1px solid #333;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.25s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-content {
+            background: #2a2a2a;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 1rem;
+            max-width: 90vw;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow), inset 0 0 30px rgba(0, 0, 0, 0.5);
+            animation: modalIn 0.3s ease;
+            position: relative;
+            min-width: 280px;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        @keyframes modalIn {
+            from {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            border: none;
+            color: var(--gold);
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            border-radius: 6px;
+            line-height: 1;
+        }
+        .modal-close-btn:active {
+            background: rgba(212, 160, 23, 0.2);
+            transform: scale(0.9);
+        }
+        .modal-content h3 {
+            color: var(--gold);
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            text-align: center;
+            letter-spacing: 0.1em;
+            border-bottom: 1px solid #444;
+            padding-bottom: 0.5rem;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .modal-content .modal-body {
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--text);
+            margin-bottom: 0.8rem;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        .modal-content .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 0.8rem;
+        }
+        .modal-content .event-narrative {
+            font-style: italic;
+            color: #ccc;
+            background: #1a1a1a;
+            padding: 0.8rem;
+            border-left: 3px solid var(--gold);
+            border-radius: 4px;
+            margin-bottom: 0.8rem;
+            font-size: 0.75rem;
+            line-height: 1.7;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        .modal-content .option-btn {
+            display: block;
+            width: 100%;
+            padding: 10px 14px;
+            margin: 4px 0;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #1a1a1a;
+            color: var(--text);
+            font-family: var(--font-serif);
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+            min-height: 36px;
+            white-space: normal;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .modal-content .option-btn:active {
+            background: #333;
+            transform: scale(0.97);
+        }
+        .modal-content .option-btn .effect-text {
+            font-size: 0.65rem;
+            color: #aaa;
+            display: block;
+            margin-top: 2px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .modal-content .option-btn.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #1a1a1a;
+        }
+        .modal-content .law-group {
+            margin-bottom: 0.8rem;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 0.5rem;
+            background: #222;
+        }
+        .modal-content .law-group h4 {
+            color: var(--gold);
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+            word-wrap: break-word;
+        }
+        .modal-content .law-option {
+            display: block;
+            width: 100%;
+            padding: 8px 10px;
+            margin: 3px 0;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #1a1a1a;
+            color: var(--text);
+            font-size: 0.7rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+            min-height: 32px;
+            white-space: normal;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .modal-content .law-option.current {
+            border-color: var(--gold);
+            background: #2a2510;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .modal-content .law-option.available {
+            background: #1a2a1a;
+            border-color: #446644;
+        }
+        .modal-content .law-option.available:active {
+            background: #2a3a2a;
+        }
+        .modal-content .law-option.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #151515;
+            border-color: #333;
+        }
+        .modal-content .law-option .law-effects {
+            font-size: 0.6rem;
+            color: #999;
+            display: block;
+            margin-top: 2px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .toast {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2a2a2a;
+            border: 1px solid var(--gold);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            z-index: 9999;
+            pointer-events: none;
+            animation: toastAnim 2.5s ease forwards;
+            box-shadow: var(--shadow);
+            word-wrap: break-word;
+            max-width: 80vw;
+            text-align: center;
+        }
+        @keyframes toastAnim {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+            15% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            75% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+        .diplo-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 6px 8px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            margin: 4px 0;
+            background: #1a1a1a;
+            flex-wrap: wrap;
+            font-size: 0.7rem;
+        }
+        .diplo-row .diplo-name {
+            font-weight: 700;
+            min-width: 60px;
+            color: var(--gold);
+            white-space: nowrap;
+        }
+        .diplo-row .diplo-rel {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 700;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+        .rel-good {
+            color: var(--success);
+        }
+        .rel-mid {
+            color: var(--yellow);
+        }
+        .rel-bad {
+            color: var(--red);
+        }
+        .diplo-row .btn {
+            padding: 4px 8px;
+            font-size: 0.6rem;
+            min-height: 28px;
+            min-width: 36px;
+            margin: 0 1px;
+            white-space: nowrap;
+        }
+        .log-entry {
+            padding: 6px 8px;
+            border-bottom: 1px solid #222;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .log-entry:active {
+            background: #222;
+        }
+        .log-entry .log-year {
+            color: var(--gold);
+            font-weight: 700;
+            margin-right: 6px;
+            white-space: nowrap;
+        }
+        .achievement-item {
+            padding: 6px 8px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            margin: 4px 0;
+            background: #1a1a1a;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+        .achievement-item.unlocked {
+            border-color: var(--gold);
+            background: #2a2510;
+        }
+        .achievement-item.locked {
+            opacity: 0.45;
+        }
+        .modal-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .modal-content::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--gold-dark);
+            border-radius: 2px;
+        }
+        @media (max-width: 600px) {
+            .btn {
+                font-size: 0.65rem;
+                padding: 6px 10px;
+                min-height: 32px;
+                min-width: 36px;
+            }
+            .resource-item {
+                padding: 3px 5px;
+                min-width: 44px;
+            }
+            .resource-item .res-value {
+                font-size: 0.8rem;
+            }
+            .modal-content {
+                padding: 0.6rem;
+                max-width: 95vw;
+                max-height: 85vh;
+                font-size: 0.7rem;
+            }
+            .diplo-row {
+                font-size: 0.6rem;
+                padding: 4px 6px;
+            }
+            .diplo-row .btn {
+                font-size: 0.55rem;
+                padding: 3px 6px;
+                min-height: 24px;
+                min-width: 30px;
+            }
+            .modal-close-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- ========== 原版加载页效果（遮罩层）========== -->
+<div id="original-loader" style="position:fixed;inset:0;z-index:99999;background:#0a0a0a;font-family:'SimSun','STSong','Songti SC',serif;">
+  <style>
+    #original-loader {
+      --dur: 5s;
+    }
+    #original-loader .bg-img {
+      position: absolute; inset: 0;
+      background: url('background.png') center/cover no-repeat;
+      opacity: 0.45;
+    }
+    #original-loader .bg-dim {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.6);
+    }
+    /* 竖屏旋转容器 */
+    #original-loader .rotator {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; padding: 20px;
+      transition: transform 0.3s;
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #original-loader .rotator {
+        width: 100vh; height: 100vw;
+        transform: rotate(90deg) translateY(-100%);
+        transform-origin: 0 0;
+        padding: 16px;
+      }
+      #original-loader .rotate-tip {
+        display: flex !important;
+      }
+    }
+    /* 旋转提示 */
+    #original-loader .rotate-tip {
+      display: none;
+      position: fixed; top: 12px; right: 16px; z-index: 10;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+      border-radius: 20px; padding: 8px 14px; color: #fff;
+      font-size: 12px; letter-spacing: 1px;
+      animation: hintPulse 2s infinite; pointer-events: none;
+      white-space: nowrap;
+    }
+    @keyframes hintPulse {
+      0%,100%{ opacity:0.6; } 50%{ opacity:1; }
+    }
+    .rotate-tip .icon { animation: rotIcon 2s infinite; margin-right:4px; }
+    @keyframes rotIcon { 0%,100%{transform:rotate(0);} 50%{transform:rotate(-90deg);} }
+
+    .content-box {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 28px; width: 100%; max-width: 680px; text-align: center;
+    }
+    .title-text {
+      font-size: clamp(38px,7vw,90px); font-weight: bold;
+      color: #fff; text-shadow: 0 0 40px rgba(255,255,255,0.4), 0 2px 8px black;
+      animation: titleGlow 4s infinite; letter-spacing: 0.06em;
+    }
+    @keyframes titleGlow {
+      0%,100%{text-shadow:0 0 40px rgba(255,255,255,0.4),0 2px 8px black;}
+      50%{text-shadow:0 0 60px rgba(255,255,255,0.6),0 2px 8px black;}
+    }
+    .progress-wrap {
+      width: 100%; max-width: 500px; height: 10px;
+      background: rgba(255,255,255,0.15); border-radius: 20px;
+      overflow: visible; position: relative;
+    }
+    .progress-fill {
+      width: 0%; height: 100%; border-radius: 20px;
+      background: linear-gradient(90deg,#e8e8e8,#fff 20%,#f0f0f0 40%,#fff 60%,#e8e8e8 80%,#fff);
+      background-size: 200% 100%;
+      animation: progFill var(--dur) linear forwards, shimmer 1.2s infinite;
+      position: relative;
+      box-shadow: 0 0 12px rgba(255,255,255,0.5);
+    }
+    .progress-fill::after {
+      content: ''; position: absolute; right: 0; top: 50%;
+      transform: translateY(-50%); width: 18px; height: 18px;
+      border-radius: 50%; background: #fff;
+      box-shadow: 0 0 16px 6px rgba(255,255,255,0.7);
+      z-index: 2;
+    }
+    @keyframes progFill { to { width:100%; } }
+    @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:0% 0;} }
+    .sub-text {
+      font-size: clamp(11px,1.4vw,14px); color: rgba(255,255,255,0.7);
+      text-shadow: 0 1px 4px black; line-height: 1.6;
+    }
+    .fs-btn {
+      padding: 14px 36px; background: #fff; color: #1a1a1a;
+      border: none; border-radius: 30px; font-weight: 600;
+      font-size: clamp(14px,1.6vw,17px); letter-spacing: 0.06em;
+      cursor: pointer; box-shadow: 0 4px 20px rgba(255,255,255,0.3);
+      transition: all 0.3s; z-index: 10;
+    }
+    .fs-btn:active { transform: scale(0.96); }
+    /* 小屏横屏适配 */
+    @media (max-width: 900px) and (orientation: landscape) {
+      .content-box { gap: 18px; }
+      .progress-wrap { max-width: 380px; height: 8px; }
+    }
+    @media (max-width: 600px) and (orientation: landscape) {
+      .content-box { gap: 12px; }
+      .title-text { font-size: clamp(24px,5vw,38px); }
+      .progress-wrap { max-width: 300px; height: 6px; }
+    }
+  </style>
+
+  <!-- 背景层 -->
+  <div class="bg-img"></div>
+  <div class="bg-dim"></div>
+
+  <!-- 旋转提示 -->
+  <div class="rotate-tip"><span class="icon">📱</span> 请旋转手机</div>
+
+  <!-- 可旋转的内容容器 -->
+  <div class="rotator">
+    <div class="content-box">
+      <div class="title-text">大 统 领</div>
+
+      <div class="progress-wrap">
+        <div class="progress-fill" id="loaderProgressBar"></div>
+      </div>
+
+      <div class="sub-text">
+        本网页由网地 <strong style="color:#fff;">netland.top</strong>(永琅)提供<br>
+        大统领 ai独立游戏开发案例
+      </div>
+
+      <button class="fs-btn" id="loaderFullscreenBtn">⛶ 全屏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const overlay = document.getElementById('original-loader');
+  const fsBtn = document.getElementById('loaderFullscreenBtn');
+  let hidden = false;
+
+  // 5秒后自动隐藏遮罩
+  setTimeout(function() {
+    if (!hidden && overlay) {
+      overlay.style.display = 'none';
+      hidden = true;
+    }
+  }, 5000);
+
+  // 点击遮罩空白区域也可立即关闭（跳过等待）
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay || e.target.classList.contains('bg-img') || e.target.classList.contains('bg-dim')) {
+      overlay.style.display = 'none';
+      hidden = true;
+    }
+  });
+
+  // 全屏功能（与原版一致）
+  async function requestFS() {
+    try {
+      const el = document.documentElement;
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      else if (el.msRequestFullscreen) await el.msRequestFullscreen();
+      // 锁定横屏
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(()=>{});
+      }
+      fsBtn.textContent = '已全屏 ✓';
+    } catch(e) {
+      fsBtn.textContent = '请重试';
+      setTimeout(()=>{ fsBtn.textContent = '⛶ 全屏'; }, 1500);
+    }
+  }
+  fsBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    requestFS();
+  });
+
+  // 全屏状态变化时更新按钮
+  function onFsChange() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      fsBtn.textContent = '已全屏 ✓';
+    } else {
+      fsBtn.textContent = '⛶ 全屏';
+    }
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+})();
+</script>
+<!-- ========== 加载遮罩结束 ========== -->
+    <div class="rotate-hint">
+        <div style="font-size:2rem;margin-bottom:1rem;">📱</div>
+        <div>请将手机旋转至横屏模式</div>
+        <div style="font-size:0.8rem;color:#888;margin-top:0.5rem;">Please rotate your device to landscape</div>
+    </div>
+    <div class="game-container" id="game-container">
+        <div id="home-screen" onclick="window.startGame()">
+            <div class="main-title">大统领</div>
+            <div class="subtitle">点击任意处开始游戏</div>
+            <div class="credit">永琅游戏</div>
+        </div>
+        <div id="loading-screen">
+            <div class="progress-track">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="loading-text">加载中</div>
+        </div>
+        <div id="game-screen">
+            <div class="top-bar">
+                <div class="turn-info">
+                    <span class="turn-num" id="turn-display">回合 1/20</span>
+                    <span id="year-display" style="color:#aaa;">2035年</span>
+                    <button class="btn" onclick="window.openDiplomacy()">外交</button>
+                </div>
+                <div class="resources-bar" id="resources-bar">
+                    <div class="resource-item res-money">
+                        <span class="res-label">金钱</span>
+                        <span class="res-value" id="res-money">10,000</span>
+                        <span class="res-delta" id="delta-money"></span>
+                    </div>
+                    <div class="resource-item res-army">
+                        <span class="res-label">军队</span>
+                        <span class="res-value" id="res-army">100</span>
+                        <span class="res-delta" id="delta-army"></span>
+                    </div>
+                    <div class="resource-item res-tech">
+                        <span class="res-label">科技</span>
+                        <span class="res-value" id="res-tech">1.0</span>
+                        <span class="res-delta" id="delta-tech"></span>
+                    </div>
+                    <div class="resource-item res-stab">
+                        <span class="res-label">稳定度</span>
+                        <span class="res-value" id="res-stab">60</span>
+                        <span class="res-delta" id="delta-stab"></span>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:-0.3rem;">
+                <button class="btn btn-pending-badge" id="pending-btn" onclick="window.openPendingQueue()" style="height:40px; position:relative;">待处理<span class="badge" id="pending-badge" style="display:none;">0</span></button>
+            </div>
+            <div class="tech-info-bar" id="tech-info-bar"></div>
+            <div class="map-wrapper" id="map-wrapper">
+                <div id="map-grid"></div>
+            </div>
+            <div class="map-legend" id="map-legend"></div>
+            <div class="bottom-bar">
+                <div class="bottom-left-btns">
+                    <button class="btn" onclick="window.openGroups()">利益集团</button>
+                    <button class="btn" onclick="window.openLog()">事件日志</button>
+                    <button class="btn" onclick="window.openAchievements()">成就</button>
+                </div>
+                <div class="country-name-display" id="country-name-display">大赫共和国</div>
+                <div class="bottom-right-btns">
+                    <button class="btn" onclick="window.openLaws()">法律</button>
+                    <button class="btn" onclick="window.openResearch()">研究</button>
+                    <button class="btn btn-gold-solid" onclick="window.nextTurn()">下一回合</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 全局状态 ==========
+        const state = {
+            screen: 'home',
+            turn: 1,
+            maxTurns: 20,
+            year: 2035,
+            extended: false,
+            money: 10000,
+            army: 100,
+            tech: 1.0,
+            stability: 60,
+            moneyProduction: 1000,
+            techProduction: 0.5,
+            stabilityProduction: 2,
+            armyMaintenance: 0,
+            countryId: 'rui',
+            countryName: '大赫共和国',
+            mapCells: [],
+            groups: {
+                landlord: { name: '地主', support: 0, radical: 0, leader: '哈罗德·冯·施泰因', trait: '' },
+                capitalist: { name: '资本家', support: 30, radical: 0, leader: '摩根·洛克菲勒', trait: '' },
+                worker: { name: '工农', support: 10, radical: 20, leader: '卡尔·马克思·李', trait: '' },
+                military: { name: '军队', support: 0, radical: 0, leader: '巴顿·冯·克劳塞', trait: '' },
+            },
+            laws: {
+                fundamental: 'capitalism',
+                governance: 'presidential',
+                election: 'qualified',
+                citizenship: 'free',
+                welfare: 'none',
+                foreign: 'exclusive',
+            },
+            currentResearch: null,
+            researchedTechs: [],
+            researchUnlocked: { space: false },
+            relations: { long: 50, usa: 50, uk: 50, russia: 50, europe: 50, africa: 50, arab: 50 },
+            alliances: [],
+            sanctions: [],
+            claims: [],
+            wars: [],
+            attacksThisTurn: 0,
+            nextElectionYear: 2039,
+            eventQueue: [],
+            eventsTriggered: [],
+            pendingEvents: [],
+            pendingModalQueue: [],
+            achievements: {},
+            eventLog: [],
+            buildingsCount: {},
+            totalBuildings: 0,
+            allBuildings: [],
+            conqueredCountries: [],
+            gameOver: false,
+            revolutionOccurred: false,
+            turnInProgress: false,
+            researchProgress: 0,
+            warAttritionApplied: false,
+            deficitActive: false,
+            deficitTriggeredThisTurn: false,
+        };
+
+        const COUNTRIES = {
+            rui: { name: '赫国', shortName: '赫国', color: '#d4a017', tiles: 3, system: '资本主义' },
+            long: { name: '龙国', shortName: '龙国', color: '#c0392b', tiles: 8, system: '社会主义' },
+            usa: { name: '美国', shortName: '美国', color: '#2980b9', tiles: 8, system: '资本主义' },
+            uk: { name: '英国', shortName: '英国', color: '#5dade2', tiles: 4, system: '资本主义' },
+            russia: { name: '俄国', shortName: '俄国', color: '#8b0000', tiles: 8, system: '资本主义' },
+            europe: { name: '欧国', shortName: '欧国', color: '#7d3c98', tiles: 3, system: '资本主义' },
+            africa: { name: '非国', shortName: '非国', color: '#935116', tiles: 4, system: '军国主义' },
+            arab: { name: '阿国', shortName: '阿国', color: '#e67e22', tiles: 3, system: '军国主义' },
+        };
+        const OTHER_COUNTRIES = ['long', 'usa', 'uk', 'russia', 'europe', 'africa', 'arab'];
+
+        const TERRAIN_DEF = { plain: { name: '平原', def: 0, prob: 0.4 }, hill: { name: '丘陵', def: 5, prob: 0.3 },
+            coast: { name: '沿海', def: 3, prob: 0.2 }, mountain: { name: '山地', def: 10, prob: 0.1 } };
+        const BUILDINGS = {
+            factory: { name: '军工厂', cost: 2000, effect: { army: 5 }, maint: 200, icon: '⚙️' },
+            lab: { name: '研究院', cost: 3000, effect: { tech: 0.3 }, maint: 300, icon: '🔬' },
+            bank: { name: '银行', cost: 2500, effect: { money: 500 }, maint: 100, icon: '🏦' },
+            fort: { name: '堡垒', cost: 4000, effect: { def: 20 }, maint: 300, icon: '🏰' },
+            admin: { name: '行政中心', cost: 3500, effect: { stability: 3 }, maint: 250, icon: '📋' },
+        };
+        const LAW_DEFS = {
+            fundamental: {
+                name: '根本制度',
+                options: {
+                    capitalism: { name: '资本主义', effects: '资本家激进度-50；地主激进度+40；工农激进度+10；每回合金钱产出永久+30%',
+                        req: '资本家支持度>50', apply: () => { adjustGroup('capitalist', 0, -50);
+                            adjustGroup('landlord', 0, 40);
+                            adjustGroup('worker', 0, 10); } },
+                    socialism: { name: '社会主义', effects: '工农支持度+20，激进度-50；资本家激进度+40；地主激进度+40；军队激进度-10；每回合金钱产出永久+50%，每回合科技点产出永久+50%；军队数量+20；稳定度-10',
+                        req: '工农支持度>60且科技点>5且稳定度>40', apply: () => { adjustGroup('worker', 20, -50);
+                            adjustGroup('capitalist', 0, 40);
+                            adjustGroup('landlord', 0, 40);
+                            adjustGroup('military', 0, -10);
+                            state.stability = clamp(state.stability - 10, 0, 100);
+                            state.army += 20; } },
+                    militarism: { name: '军国主义', effects: '工农激进度+40；资本家激进度+40；地主支持度+30，激进度-50；军队支持度+40，激进度-50；军队数量+100；稳定度-15',
+                        req: '军队支持度>55且地主支持度>40且军队数量≥180', apply: () => { adjustGroup('worker', 0, 40);
+                            adjustGroup('capitalist', 0, 40);
+                            adjustGroup('landlord', 30, -50);
+                            adjustGroup('military', 40, -50);
+                            state.army += 100;
+                            state.stability = clamp(state.stability - 15, 0, 100); } },
+                }
+            },
+            governance: {
+                name: '治理原则',
+                options: {
+                    presidential: { name: '总统制', effects: '军队支持度+15，激进度-10；资本家支持度+10；工农激进度+5；军队数量+10；每回合金钱产出永久+5%；稳定度+3',
+                        req: '军队数量>30或金钱>5000', apply: () => { adjustGroup('military', 15, -10);
+                            adjustGroup('capitalist', 10, 0);
+                            adjustGroup('worker', 0, 5);
+                            state.army += 10;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    parliamentary: { name: '议会制', effects: '资本家支持度+20，激进度-15；地主激进度+20；工农支持度+10，激进度-10；每回合金钱产出永久+10%，每回合科技点产出永久+10%；稳定度+5',
+                        req: '资本家支持度>40且金钱>3000', apply: () => { adjustGroup('capitalist', 20, -15);
+                            adjustGroup('landlord', 0, 20);
+                            adjustGroup('worker', 10, -10);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    monarchy: { name: '君主制', effects: '地主支持度+30，激进度-40；资本家激进度+30；工农激进度+30；军队支持度+15，激进度-15；每回合金钱产出永久-10%；军队数量+30；稳定度-5',
+                        req: '地主支持度>50且军队数量>40', apply: () => { adjustGroup('landlord', 30, -40);
+                            adjustGroup('capitalist', 0, 30);
+                            adjustGroup('worker', 0, 30);
+                            adjustGroup('military', 15, -15);
+                            state.army += 30;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    oneparty: { name: '一党制', effects: '最高支持度集团支持度+25，激进度-30；其余集团激进度+20；每回合科技点产出永久+20%，每回合金钱产出永久+10%；稳定度+10',
+                        req: '任意集团支持度>70且科技点>3', apply: () => { let maxG = getMaxSupportGroup(); if (maxG) { adjustGroup(
+                                    maxG, 25, -30); }['landlord', 'capitalist', 'worker', 'military'].forEach(
+                                g => { if (g !== maxG) adjustGroup(g, 0, 20); });
+                            state.stability = clamp(state.stability + 10, 0, 100); } },
+                }
+            },
+            election: {
+                name: '选举制度',
+                options: {
+                    qualified: { name: '资格性选举制', effects: '资本家支持度+15，激进度-10；地主支持度+10，激进度-10；工农激进度+10；军队支持度+5；每回合金钱产出永久+5%，每回合科技点产出永久+5%；稳定度+3',
+                        req: '资本家支持度>20或地主支持度>20', apply: () => { adjustGroup('capitalist', 15, -10);
+                            adjustGroup('landlord', 10, -10);
+                            adjustGroup('worker', 0, 10);
+                            adjustGroup('military', 5, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    dictatorship: { name: '独裁制', effects: '军队支持度+25，激进度-30；地主支持度+20，激进度-20；工农激进度+40；资本家激进度+25；每回合金钱产出永久-15%；军队数量+25；稳定度-5；无大选',
+                        req: '军队数量>50且军队激进度<30', apply: () => { adjustGroup('military', 25, -30);
+                            adjustGroup('landlord', 20, -20);
+                            adjustGroup('worker', 0, 40);
+                            adjustGroup('capitalist', 0, 25);
+                            state.army += 25;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    universal: { name: '普选制', effects: '工农支持度+25，激进度-20；资本家支持度+15，激进度-10；地主激进度+35；军队激进度+10；每回合科技点产出永久+15%，每回合金钱产出永久+5%；稳定度+8',
+                        req: '工农支持度>35且资本家支持度>30', apply: () => { adjustGroup('worker', 25, -20);
+                            adjustGroup('capitalist', 15, -10);
+                            adjustGroup('landlord', 0, 35);
+                            adjustGroup('military', 0, 10);
+                            state.stability = clamp(state.stability + 8, 0, 100); } },
+                }
+            },
+            citizenship: {
+                name: '公民权',
+                options: {
+                    free: { name: '自由民', effects: '工农支持度+15，激进度-20；资本家支持度+10；地主激进度+20；军队激进度+5；每回合科技点产出永久+10%，每回合金钱产出永久-5%；稳定度+5',
+                        req: '工农支持度>25或资本家支持度>40', apply: () => { adjustGroup('worker', 15, -20);
+                            adjustGroup('capitalist', 10, 0);
+                            adjustGroup('landlord', 0, 20);
+                            adjustGroup('military', 0, 5);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    slavery: { name: '无人身自由', effects: '地主支持度+20，激进度-25；军队支持度+15；工农支持度-20，激进度+30；资本家激进度+15；每回合金钱产出永久+10%，每回合科技点产出永久-20%；稳定度-10',
+                        req: '地主支持度>45且军队数量>30', apply: () => { adjustGroup('landlord', 20, -25);
+                            adjustGroup('military', 15, 0);
+                            adjustGroup('worker', -20, 30);
+                            adjustGroup('capitalist', 0, 15);
+                            state.stability = clamp(state.stability - 10, 0, 100); } },
+                }
+            },
+            welfare: {
+                name: '福利待遇',
+                options: {
+                    none: { name: '无社会保障', effects: '资本家支持度+15，激进度-10；地主支持度+10；工农激进度+25；军队激进度+5；每回合金钱产出永久+15%，每回合科技点产出永久-5%；稳定度-5',
+                        req: '资本家支持度>35且金钱<8000', apply: () => { adjustGroup('capitalist', 15, -10);
+                            adjustGroup('landlord', 10, 0);
+                            adjustGroup('worker', 0, 25);
+                            adjustGroup('military', 0, 5);
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    social: { name: '有社会保障', effects: '工农支持度+25，激进度-30；资本家激进度+20；地主激进度+20；军队支持度-5；每回合金钱产出永久-20%，每回合科技点产出永久+10%；稳定度+15',
+                        req: '工农支持度>50且金钱>6000', apply: () => { adjustGroup('worker', 25, -30);
+                            adjustGroup('capitalist', 0, 20);
+                            adjustGroup('landlord', 0, 20);
+                            adjustGroup('military', -5, 0);
+                            state.stability = clamp(state.stability + 15, 0, 100); } },
+                }
+            },
+            foreign: {
+                name: '对外态度',
+                options: {
+                    exclusive: { name: '排外主义', effects: '军队支持度+20，激进度-25；地主支持度+15，激进度-10；资本家激进度+25；工农激进度+15；军队数量+15；每回合科技点产出永久-25%；稳定度-3',
+                        req: '军队数量>40或地主支持度>50', apply: () => { adjustGroup('military', 20, -25);
+                            adjustGroup('landlord', 15, -10);
+                            adjustGroup('capitalist', 0, 25);
+                            adjustGroup('worker', 0, 15);
+                            state.army += 15;
+                            state.stability = clamp(state.stability - 3, 0, 100); } },
+                    open: { name: '开放主义', effects: '资本家支持度+20，激进度-20；工农支持度+10；地主激进度+30；军队激进度+10；每回合科技点产出永久+30%，每回合金钱产出永久+10%；军队数量-10；稳定度+5',
+                        req: '资本家支持度>45且科技点>4', apply: () => { adjustGroup('capitalist', 20, -20);
+                            adjustGroup('worker', 10, 0);
+                            adjustGroup('landlord', 0, 30);
+                            adjustGroup('military', 0, 10);
+                            state.army = Math.max(0, state.army - 10);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                }
+            },
+        };
+        const TECH_DEFS = [
+            { id: 'nuke', name: '毁灭武器', turns: 5, cost: 3000, effect: () => { state.tech += 3;
+                    state.army += 100;
+                    state.money -= 5000;
+                    OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] - 30, -100, 100));
+                    state.stability = clamp(state.stability + 5, 0, 100);
+                    unlockAchievement('war_machine'); } },
+            { id: 'fusion', name: '可控核聚变', turns: 6, cost: 5000, effect: () => { state.tech += 4;
+                    state.army += 50;
+                    state.money += 10000;
+                    state.stability = clamp(state.stability + 10, 0, 100);
+                    unlockAchievement('economic_giant'); } },
+            { id: 'ai', name: '人工智能', turns: 4, cost: 2000, effect: () => { state.tech += 4;
+                    state.money += 3000;
+                    unlockAchievement('ai_leader'); } },
+            { id: 'space', name: '空间计划', turns: 4, cost: 8000, hidden: true, effect: () => { state.tech += 5;
+                    state.stability = clamp(state.stability + 20, 0, 100); ['landlord', 'capitalist', 'worker',
+                        'military'
+                    ].forEach(g => adjustGroup(g, 10, 0));
+                    unlockAchievement('star_pioneer'); } },
+        ];
+        const ACHIEVEMENT_DEFS = {
+            iron_fist: { name: '铁腕镇压', desc: '成功镇压一次革命' },
+            righteous: { name: '仁义之师', desc: '战后选择撤军保留主权' },
+            people_choice: { name: '民心所向', desc: '大选中支持度之和>150' },
+            science_governance: { name: '科学治国', desc: '通过事件选择改革科研体制' },
+            clear_truth: { name: '明察秋毫', desc: '在政变流言中查明真相' },
+            gambler: { name: '赌徒', desc: '选举舞弊成功' },
+            future_society: { name: '未来社会', desc: '推行全民基本收入' },
+            planned_hand: { name: '计划之手', desc: '推行国家计划经济' },
+            intel_master: { name: '情报大师', desc: '成功散布假情报' },
+            soft_power: { name: '软实力', desc: '成功举办国际赛事' },
+            noble_friend: { name: '贵族之友', desc: '授予宫廷要职给贵族家族' },
+            unity_defender: { name: '国家统一维护者', desc: '武力镇压分裂势力' },
+            dev_unity: { name: '发展促统一', desc: '通过发展经济消除分裂' },
+            star_pioneer: { name: '星际先驱', desc: '完成空间计划科技' },
+            economic_giant: { name: '经济巨擘', desc: '完成可控核聚变科技' },
+            war_machine: { name: '战争机器', desc: '完成毁灭武器科技' },
+            ai_leader: { name: '智能领袖', desc: '完成人工智能科技' },
+            diplomacy_master: { name: '外交大师', desc: '与3个国家建立同盟' },
+            imperialist: { name: '帝国主义者', desc: '完全吞并一个国家' },
+            legend: { name: '传奇大统领', desc: '解锁全部其他成就' },
+            builder: { name: '建筑大师', desc: '修建5个以上建筑' },
+            enclave_master: { name: '地缘大师', desc: '占领一个飞地地块' },
+            culture_power: { name: '文化强国', desc: '通过事件推动文化产业' },
+            currency_reformer: { name: '货币改革家', desc: '通过事件推行货币改革' },
+            all_rounder: { name: '全能统治者', desc: '同时拥有5种不同建筑' },
+        };
+
+        function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+        function formatNumber(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+        function adjustGroup(group, supportDelta, radicalDelta) {
+            if (!state.groups[group]) return;
+            state.groups[group].support = clamp(state.groups[group].support + supportDelta, -50, 100);
+            state.groups[group].radical = clamp(state.groups[group].radical + radicalDelta, 0, 100);
+        }
+
+        function getMaxSupportGroup() {
+            let max = -Infinity,
+                maxG = null;
+            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => { if (state.groups[g].support > max) { max =
+                        state.groups[g].support;
+                    maxG = g; } });
+            return maxG;
+        }
+
+        function totalSupport() { return ['landlord', 'capitalist', 'worker', 'military'].reduce((s, g) => s + state
+                .groups[g].support, 0); }
+
+        function toast(msg, duration = 2500) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), duration);
+        }
+
+        function logEvent(type, description, impact = '') {
+            state.eventLog.unshift({ year: state.year, type, description, impact, timestamp: Date.now() });
+            if (state.eventLog.length > 30) state.eventLog.pop();
+        }
+
+        function unlockAchievement(id) {
+            if (state.achievements[id]) return;
+            state.achievements[id] = true;
+            const a = ACHIEVEMENT_DEFS[id];
+            if (a) { toast('🏆 成就解锁：' + a.name, 3000);
+                logEvent('system', '解锁成就：' + a.name + ' - ' + a.desc); }
+            if (Object.keys(state.achievements).length >= 24) unlockAchievement('legend');
+        }
+
+        function updateCountryName() {
+            const fund = state.laws.fundamental;
+            if (fund === 'socialism') state.countryName = '大赫人民共和国';
+            else if (fund === 'militarism') state.countryName = '大赫帝国';
+            else state.countryName = '大赫共和国';
+            const el = document.getElementById('country-name-display');
+            if (el) el.textContent = state.countryName;
+        }
+
+        // ========== 地图初始化 ==========
+        function initMap() {
+            state.mapCells = [];
+            const countryTiles = {
+                rui: [
+                    [4, 8],
+                    [4, 9],
+                    [4, 10]
+                ],
+                russia: [
+                    [0, 6],
+                    [0, 7],
+                    [1, 7],
+                    [1, 8],
+                    [2, 7],
+                    [2, 8],
+                    [0, 9],
+                    [1, 6]
+                ],
+                long: [
+                    [2, 13],
+                    [3, 13],
+                    [4, 13],
+                    [5, 13],
+                    [6, 13],
+                    [3, 14],
+                    [4, 14],
+                    [5, 14]
+                ],
+                usa: [
+                    [3, 1],
+                    [4, 1],
+                    [5, 1],
+                    [6, 1],
+                    [7, 1],
+                    [4, 2],
+                    [5, 2],
+                    [6, 2]
+                ],
+                uk: [
+                    [1, 0],
+                    [1, 1],
+                    [2, 0],
+                    [2, 1]
+                ],
+                europe: [
+                    [5, 3],
+                    [5, 4],
+                    [6, 3]
+                ],
+                africa: [
+                    [7, 7],
+                    [7, 8],
+                    [8, 7],
+                    [8, 8]
+                ],
+                arab: [
+                    [8, 1],
+                    [8, 2],
+                    [9, 1]
+                ],
+            };
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 18; c++) {
+                    let cell = { id: 'r' + r + 'c' + c, row: r, col: c, type: 'ocean', country: null, terrain: 'plain',
+                        building: null, occupiedBy: null, flying: false };
+                    state.mapCells.push(cell);
+                }
+            }
+            for (const [countryId, tiles] of Object.entries(countryTiles)) {
+                for (const [r, c] of tiles) {
+                    const cell = state.mapCells.find(mc => mc.row === r && mc.col === c);
+                    if (cell) {
+                        cell.type = 'land';
+                        cell.country = countryId;
+                        const rnd = Math.random();
+                        let terrain = 'plain';
+                        if (rnd < 0.4) terrain = 'plain';
+                        else if (rnd < 0.7) terrain = 'hill';
+                        else if (rnd < 0.9) terrain = 'coast';
+                        else terrain = 'mountain';
+                        cell.terrain = terrain;
+                    }
+                }
+            }
+            // 确保赫国至少有一块沿海地形
+            const ruiCells = state.mapCells.filter(c => c.country === 'rui');
+            if (!ruiCells.some(c => c.terrain === 'coast')) {
+                ruiCells[0].terrain = 'coast';
+            }
+            updateFlyingStatus();
+            renderMap();
+            renderLegend();
+        }
+
+        function updateFlyingStatus() {
+            const ruiCells = state.mapCells.filter(c => c.type === 'land' && (c.country === 'rui' || c.occupiedBy ===
+                'rui'));
+            const visited = new Set();
+            const queue = [];
+            if (ruiCells.length > 0) { queue.push(ruiCells[0]);
+                visited.add(ruiCells[0].id); }
+            while (queue.length > 0) {
+                const cur = queue.shift();
+                const neighbors = getNeighbors(cur);
+                neighbors.forEach(n => {
+                    if (!visited.has(n.id) && n.type === 'land' && (n.country === 'rui' || n.occupiedBy ===
+                            'rui')) {
+                        visited.add(n.id);
+                        queue.push(n);
+                    }
+                });
+            }
+            ruiCells.forEach(c => { c.flying = !visited.has(c.id); });
+            renderMap();
+        }
+
+        function getNeighbors(cell) {
+            const result = [];
+            const dirs = [
+                [0, 1],
+                [0, -1],
+                [1, 0],
+                [-1, 0]
+            ];
+            for (const [dr, dc] of dirs) {
+                const nr = cell.row + dr,
+                    nc = cell.col + dc;
+                if (nr >= 0 && nr < 10 && nc >= 0 && nc < 18) {
+                    const found = state.mapCells.find(mc => mc.row === nr && mc.col === nc);
+                    if (found) result.push(found);
+                }
+            }
+            return result;
+        }
+
+        function renderMap() {
+            const grid = document.getElementById('map-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = 'repeat(18, 1fr)';
+            grid.style.gridTemplateRows = 'repeat(10, 1fr)';
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 18; c++) {
+                    const cell = state.mapCells.find(mc => mc.row === r && mc.col === c);
+                    if (!cell) continue;
+                    const div = document.createElement('div');
+                    div.className = 'map-cell';
+                    div.id = 'cell-' + cell.id;
+                    div.dataset.cellId = cell.id;
+                    if (cell.type === 'land') {
+                        div.classList.add('land');
+                        const country = cell.occupiedBy || cell.country;
+                        const color = COUNTRIES[country]?.color || '#888';
+                        div.style.background = color;
+                        if (cell.flying) div.classList.add('flying');
+                        if (cell.building) {
+                            const bIcon = BUILDINGS[cell.building]?.icon || '🏗️';
+                            const icon = document.createElement('span');
+                            icon.className = 'building-icon';
+                            icon.textContent = bIcon;
+                            div.appendChild(icon);
+                        }
+                    } else {
+                        div.style.background = '#1a3a5c';
+                        div.style.cursor = 'default';
+                    }
+                    div.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        window.handleCellClick(cell.id);
+                    });
+                    grid.appendChild(div);
+                }
+            }
+        }
+
+        function renderLegend() {
+            const el = document.getElementById('map-legend');
+            if (!el) return;
+            let html = '';
+            for (const [id, c] of Object.entries(COUNTRIES)) {
+                html +=
+                    `<span class="legend-item"><span class="legend-dot" style="background:${c.color}"></span>${c.shortName}</span>`;
+            }
+            html +=
+                `<span class="legend-item"><span class="legend-dot" style="background:var(--ocean)"></span>海洋</span>`;
+            el.innerHTML = html;
+        }
+
+        // ========== 资源系统 ==========
+        function calculateProduction() {
+            let moneyProd = 1000;
+            let techProd = 0.5;
+            let stabProd = 2;
+            const fund = state.laws.fundamental;
+            if (fund === 'socialism') { moneyProd *= 1.5;
+                techProd *= 1.5; } else if (fund === 'capitalism') { moneyProd *= 1.3; }
+            const gov = state.laws.governance;
+            if (gov === 'parliamentary') { moneyProd *= 1.1;
+                techProd *= 1.1; } else if (gov === 'presidential') { moneyProd *= 1.05; } else if (gov ===
+                'monarchy') { moneyProd *= 0.9; } else if (gov === 'oneparty') { moneyProd *= 1.1;
+                techProd *= 1.2; }
+            const elec = state.laws.election;
+            if (elec === 'qualified') { moneyProd *= 1.05;
+                techProd *= 1.05; } else if (elec === 'dictatorship') { moneyProd *= 0.85; } else if (elec ===
+                'universal') { moneyProd *= 1.05;
+                techProd *= 1.15; }
+            const cit = state.laws.citizenship;
+            if (cit === 'slavery') { moneyProd *= 1.1;
+                techProd *= 0.8; } else if (cit === 'free') { moneyProd *= 0.95;
+                techProd *= 1.1; }
+            const wel = state.laws.welfare;
+            if (wel === 'none') { moneyProd *= 1.15;
+                techProd *= 0.95; } else if (wel === 'social') { moneyProd *= 0.8;
+                techProd *= 1.1; }
+            const frn = state.laws.foreign;
+            if (frn === 'exclusive') { techProd *= 0.75; } else if (frn === 'open') { moneyProd *= 1.1;
+                techProd *= 1.3; }
+            if (state.stability >= 80) { moneyProd *= 1.1;
+                techProd *= 1.1; } else if (state.stability < 50 && state.stability >= 30) { moneyProd *= 0.9;
+                techProd *= 0.9; } else if (state.stability < 30) { moneyProd *= 0.75;
+                techProd *= 0.75; }
+            const maxSup = Math.max(...['landlord', 'capitalist', 'worker', 'military'].map(g => state.groups[g]
+                .support));
+            if (maxSup > 80) moneyProd *= 1.2;
+            const minSup = Math.min(...['landlord', 'capitalist', 'worker', 'military'].map(g => state.groups[g]
+                .support));
+            if (minSup < -30) moneyProd *= 0.8;
+            let buildingMoney = 0,
+                buildingTech = 0,
+                buildingStab = 0;
+            let maintTotal = 0;
+            state.mapCells.forEach(c => {
+                if ((c.country === 'rui' || c.occupiedBy === 'rui') && c.building) {
+                    const b = BUILDINGS[c.building];
+                    if (!b) return;
+                    let effect = { ...b.effect };
+                    if (c.terrain === 'hill' && c.building === 'factory') effect.army = 8;
+                    if (c.terrain === 'coast' && c.building === 'bank') effect.money = 650;
+                    if (c.terrain === 'plain' && c.building === 'lab') effect.tech = 0.4;
+                    if (c.terrain === 'plain' && c.building === 'admin') effect.stability = 4;
+                    if (c.terrain === 'hill' && c.building === 'fort') effect.def = 30;
+                    if (c.terrain === 'mountain' && c.building === 'fort') effect.def = 40;
+                    if (c.terrain === 'mountain' && c.building === 'lab') effect.tech = 0.3 * 0.8;
+                    if (effect.money) buildingMoney += effect.money;
+                    if (effect.tech) buildingTech += effect.tech;
+                    if (effect.stability) buildingStab += effect.stability;
+                    maintTotal += b.maint;
+                }
+            });
+            moneyProd += buildingMoney;
+            techProd += buildingTech;
+            stabProd += buildingStab;
+            const armyMaint = state.army * 5;
+            const warMultiplier = state.wars.length > 0 ? 2 : 1;
+            state.armyMaintenance = armyMaint * warMultiplier;
+            moneyProd -= state.armyMaintenance;
+            moneyProd -= state.alliances.length * 1000;
+            state.sanctions.forEach(s => { moneyProd *= 0.95; });
+            if (state.currentResearch) moneyProd -= state.currentResearch.cost * 0.1;
+            moneyProd = Math.max(0, moneyProd);
+            techProd = Math.max(0, techProd);
+            state.moneyProduction = Math.round(moneyProd);
+            state.techProduction = parseFloat(techProd.toFixed(2));
+            state.stabilityProduction = Math.round(stabProd);
+        }
+
+        function applyTurnProduction() {
+            calculateProduction();
+            const oldMoney = state.money,
+                oldTech = state.tech,
+                oldStab = state.stability,
+                oldArmy = state.army;
+            state.money += state.moneyProduction;
+            state.tech += state.techProduction;
+            state.stability = clamp(state.stability + state.stabilityProduction, 0, 100);
+            if (state.laws.election === 'dictatorship') state.stability = clamp(state.stability - 2, 0, 100);
+            if (state.wars.length > 0) {
+                state.army = Math.floor(state.army * 0.95);
+                state.stability = clamp(state.stability - 5, 0, 100);
+            }
+            if (state.stability < 10) {
+                state.army = Math.floor(state.army * 0.9);
+                toast('⚠️ 全国性骚乱！军队-10%', 3000);
+                logEvent('system', '全国性骚乱爆发', '军队-10%');
+            }
+            showResourceDeltas(oldMoney, oldTech, oldStab, oldArmy);
+            renderResources();
+        }
+
+        function showResourceDeltas(oldMoney, oldTech, oldStab, oldArmy) {
+            const dm = state.money - oldMoney,
+                dt = state.tech - oldTech,
+                ds = state.stability - oldStab,
+                da = state.army - oldArmy;
+            showDelta('delta-money', dm);
+            showDelta('delta-tech', parseFloat(dt.toFixed(2)));
+            showDelta('delta-stab', ds);
+            showDelta('delta-army', da);
+        }
+
+        function showDelta(id, val) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = (val >= 0 ? '+' : '') + (typeof val === 'number' ? (Number.isInteger(val) ? val : val
+                .toFixed(1)) : val);
+            el.className = 'res-delta show ' + (val >= 0 ? 'positive' : 'negative');
+            setTimeout(() => { el.className = 'res-delta'; }, 1500);
+        }
+
+        function renderResources() {
+            document.getElementById('res-money').textContent = formatNumber(state.money);
+            document.getElementById('res-army').textContent = formatNumber(state.army);
+            document.getElementById('res-tech').textContent = state.tech.toFixed(1);
+            document.getElementById('res-stab').textContent = Math.round(state.stability);
+            const stabEl = document.getElementById('res-stab');
+            stabEl.className = 'res-value';
+            if (state.stability < 30) stabEl.classList.add('danger');
+            else if (state.stability < 50) stabEl.classList.add('warn');
+            document.getElementById('turn-display').textContent = '回合 ' + state.turn + '/' + state.maxTurns;
+            document.getElementById('year-display').textContent = state.year + '年';
+            const techBar = document.getElementById('tech-info-bar');
+            if (state.currentResearch) {
+                techBar.textContent = '🔬 研究: ' + state.currentResearch.name + ' (剩余' + state.currentResearch
+                    .turnsRemaining + '回合)';
+            } else {
+                techBar.textContent = '📊 金钱产出:+' + formatNumber(state.moneyProduction) + ' 科技产出:+' + state
+                    .techProduction.toFixed(2) + ' 稳定度:+' + state.stabilityProduction;
+            }
+            updatePendingBtn();
+        }
+
+        // ========== 弹窗管理 ==========
+        let activeModal = null;
+
+        function showModal(html, opts = {}) {
+            closeModal();
+            const { noClose = false, shelveEvent = null, shelveType = null, shelveTitle = null } = opts;
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.id = 'active-modal';
+            let closeBtnHtml = '';
+            if (!noClose) {
+                let closeAction = 'window.closeModal()';
+                if (shelveEvent) {
+                    closeAction = `window.shelveEvent('${shelveEvent}')`;
+                } else if (shelveType) {
+                    closeAction = `window.shelveModal('${shelveType}', '${shelveTitle || ''}')`;
+                }
+                closeBtnHtml = `<button class="modal-close-btn" onclick="${closeAction}" title="关闭">✕</button>`;
+            }
+            overlay.innerHTML = `<div class="modal-content">${closeBtnHtml}${html}</div>`;
+            overlay.addEventListener('click', (e) => { if (e.target === overlay && !noClose) closeModal(); });
+            document.body.appendChild(overlay);
+            activeModal = overlay;
+            if (opts.onOpen) opts.onOpen();
+        }
+
+        function closeModal() {
+            if (activeModal) { activeModal.remove();
+                activeModal = null; }
+        }
+
+        window.closeModal = closeModal;
+        window.showModal = showModal;
+
+        function updatePendingBtn() {
+            const btn = document.getElementById('pending-btn');
+            const badge = document.getElementById('pending-badge');
+            if (!btn || !badge) return;
+            const count = state.pendingModalQueue.length;
+            btn.innerHTML = '待处理 <span class="badge" id="pending-badge" style="' + (count > 0 ? 'display:flex;' :
+                'display:none;') + '">' + count + '</span>';
+            if (count > 0) {
+                btn.style.borderColor = '#e74c3c';
+                btn.style.color = '#ff8888';
+            } else {
+                btn.style.borderColor = '';
+                btn.style.color = '';
+            }
+        }
+
+        window.shelveEvent = function(evId) {
+            if (state.pendingModalQueue.length >= 10) {
+                const removed = state.pendingModalQueue.shift();
+                if (removed) {
+                    logEvent('system', '事件延误', removed.name + '因延误处理而自行解决（默认结果）');
+                }
+            }
+            const ev = ALL_EVENTS.find(e => e.id === evId);
+            if (ev) {
+                state.pendingModalQueue.push({ type: 'event', title: ev.name, id: evId });
+                toast('⏳ 事件已搁置，稍后处理');
+            }
+            closeModal();
+            processNextEvent();
+            updatePendingBtn();
+        };
+
+        window.shelveModal = function(type, title) {
+            // 替换同类型未解决弹窗
+            state.pendingModalQueue = state.pendingModalQueue.filter(item => item.type !== type);
+            if (state.pendingModalQueue.length >= 10) {
+                state.pendingModalQueue.shift();
+            }
+            state.pendingModalQueue.push({ type, title, id: null });
+            toast('📌 弹窗已搁置，稍后处理');
+            closeModal();
+            updatePendingBtn();
+        };
+
+        window.openPendingQueue = function() {
+            if (state.pendingModalQueue.length === 0) {
+                toast('暂无待处理的弹窗');
+                return;
+            }
+            let html = '<h3>未处理的弹窗</h3><div class="modal-body" style="max-height:50vh;overflow-y:auto;">';
+            state.pendingModalQueue.forEach((item, idx) => {
+                html +=
+                    `<button class="option-btn" onclick="window.openPendingEvent(${idx})">📋 ${item.title}</button>`;
+            });
+            html += '</div><div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+            showModal(html);
+        };
+
+        window.openPendingEvent = function(idx) {
+            if (idx >= 0 && idx < state.pendingModalQueue.length) {
+                const item = state.pendingModalQueue[idx];
+                state.pendingModalQueue.splice(idx, 1);
+                updatePendingBtn();
+                closeModal();
+                if (item.type === 'event') {
+                    const ev = ALL_EVENTS.find(e => e.id === item.id);
+                    if (ev) {
+                        showEventModal(ev);
+                    }
+                } else if (item.type === 'cellDetail') {
+                    // 重新打开地块详情需要cellId，暂存于title中，简化处理：重新触发对应地块点击？
+                    // 这里直接提示用户重新点击地块
+                    toast('请重新点击地块查看详情');
+                } else if (item.type === 'law') {
+                    window.openLaws();
+                } else if (item.type === 'diplomacy') {
+                    window.openDiplomacy();
+                } else if (item.type === 'research') {
+                    window.openResearch();
+                } else if (item.type === 'guide') {
+                    window.showGuides();
+                }
+            }
+        };
+
+        function removePendingByType(type) {
+            state.pendingModalQueue = state.pendingModalQueue.filter(item => item.type !== type);
+            updatePendingBtn();
+        }
+
+        // ========== 首页/加载/欢迎 ==========
+        window.startGame = function() {
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('loading-screen').style.display = 'flex';
+            const bar = document.getElementById('progress-bar');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 2;
+                bar.style.width = progress + '%';
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        document.getElementById('loading-screen').style.display = 'none';
+                        document.getElementById('game-screen').style.display = 'flex';
+                        initGame();
+                        showWelcomeModal();
+                    }, 300);
+                }
+            }, 40);
+        };
+
+        window.confirmWelcome = function() {
+            closeModal();
+            showGuides();
+        };
+
+        function showWelcomeModal() {
+            showModal(`
+            <h3>欢迎，大统领</h3>
+            <div class="modal-body">
+              <p>您扮演的国家为<strong>赫国</strong>，当前制度为<strong>资本主义-总统制</strong>。您是赫国新任总统。</p>
+              <p style="margin-top:0.5rem;">赫国位于大陆中部要冲，领土<strong>3块</strong>，四邻环伺，内部利益集团暗流涌动。</p>
+              <p style="margin-top:0.5rem;">点击地图上的地块可查看详情和修建建筑；点击他国地块可发动战争。请在<strong>20个回合</strong>内巩固权力、发展国力。</p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-gold-solid" onclick="window.confirmWelcome()">确定</button>
+            </div>
+          `, { noClose: false });
+        }
+
+        let guideIndex = 0;
+        const GUIDES = [
+            '点击地图上任意地块可查看详情；点击他国地块可对其发动战争',
+            '在地块详情中可修建建筑，建筑提供每回合资源加成',
+            '点击右下角【法律】可调整国家制度，但需满足前提条件',
+            '每回合会触发3个政务事件，您的选择将影响利益集团态度与国家命运'
+        ];
+
+        function showGuides() {
+            if (guideIndex >= GUIDES.length) { guideIndex = 0; return; }
+            const msg = GUIDES[guideIndex];
+            guideIndex++;
+            showModal(`
+            <h3>新手引导 (${guideIndex}/${GUIDES.length})</h3>
+            <div class="modal-body">${msg}</div>
+            <div class="modal-actions">
+              <button class="btn" onclick="closeModal();window.showGuides()">跳过</button>
+              <button class="btn btn-gold-solid" onclick="closeModal();window.showGuides()">下一步</button>
+            </div>
+          `, { shelveType: 'guide', shelveTitle: '新手引导' });
+        }
+        window.showGuides = showGuides;
+
+        function initGame() {
+            initMap();
+            updateCountryName();
+            calculateProduction();
+            renderResources();
+            checkGroupConflicts();
+            logEvent('system', '游戏开始', '您已成为赫国新任总统');
+            updatePendingBtn();
+        }
+
+        // ========== 财政赤字系统 ==========
+        window.confirmDeficit = function() {
+            const armyLoss = Math.floor(state.army * 0.07);
+            state.army = Math.max(0, state.army - armyLoss);
+            state.stability = clamp(state.stability - 7, 0, 100);
+            state.deficitActive = true;
+            logEvent('system', '财政危机', `军队-${armyLoss}，稳定度-7，战争战败概率+15%`);
+            closeModal();
+            renderResources();
+            if (window._deficitCallback) {
+                const cb = window._deficitCallback;
+                window._deficitCallback = null;
+                cb();
+            }
+            if (state.army <= 0 && state.wars.length > 0) {
+                window.gameOver();
+            }
+        };
+
+        function showDeficitModal(callback) {
+            window._deficitCallback = callback || null;
+            const deficitAmount = state.money;
+            const warWarning = state.wars.length > 0 ?
+                '<p style="color:#ff4444;font-weight:700;">战争期间财政崩溃，前线部队战斗力大幅下降，战败风险急剧增加！</p>' :
+                '';
+            showModal(`
+            <h3 style="color:#e74c3c;">⚠️ 国库告急！财政赤字！</h3>
+            <div class="event-narrative">
+              财政部长跌跌撞撞地冲进您的办公室，脸色惨白如纸。<br><br>
+              "大统领，国库已经见底了！我们连军队的军饷都发不出来了。士兵们在军营里拒绝训练，军官们集体请辞。市场上，民众在银行门口排起了长队，挤兑潮已经开始。我们的信用评级被国际机构下调到垃圾级，各国大使馆纷纷发来质询。"<br><br>
+              财政部长颤抖着递上一份报告：<br>
+              "如果无法立即扭转赤字局面，国家机器将陷入瘫痪！"
+            </div>
+            <div class="modal-body" style="color:#e74c3c;font-weight:700;text-align:center;">
+              <p>财政出现严重赤字！国库空虚，国家机器运转受阻。</p>
+              <p>军队因军饷拖欠士气低落，民众对政府信心大幅动摇。</p>
+              <p>当前赤字金额：<span style="color:#ff4444;">${formatNumber(deficitAmount)}金钱</span></p>
+              ${warWarning}
+              <p>军队数量 <span style="color:#ff4444;">-7%</span></p>
+              <p>稳定度 <span style="color:#ff4444;">-7</span></p>
+              <p>战争状态中战败概率 <span style="color:#ff4444;">提升15%</span></p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-red" onclick="window.confirmDeficit()">确定</button>
+            </div>
+          `, { noClose: true });
+        }
+
+        // ========== 地块点击 ==========
+        window.handleCellClick = function(cellId) {
+            if (state.gameOver) return;
+            const cell = state.mapCells.find(c => c.id === cellId);
+            if (!cell) return;
+            const cellEl = document.getElementById('cell-' + cellId);
+            if (cellEl) { cellEl.classList.add('highlight');
+                setTimeout(() => cellEl.classList.remove('highlight'), 500); }
+            if (cell.type === 'ocean') {
+                const wrapper = document.getElementById('map-wrapper');
+                if (wrapper) { wrapper.style.animation = 'cellPulse 0.3s';
+                    setTimeout(() => wrapper.style.animation = '', 300); }
+                return;
+            }
+            const country = cell.occupiedBy || cell.country;
+            if (country === 'rui') {
+                showOwnCellDetail(cell);
+            } else if (cell.occupiedBy && cell.occupiedBy !== 'rui') {
+                showModal(`
+              <h3>地块已被占领</h3>
+              <div class="modal-body">此地块已被${COUNTRIES[cell.occupiedBy]?.name || '未知国家'}占领，需在战争中夺回。</div>
+              <div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>
+            `, { shelveType: 'cellDetail', shelveTitle: '地块详情' });
+            } else if (country) {
+                showForeignCellDetail(cell, country);
+            }
+        };
+
+        function showOwnCellDetail(cell) {
+            const terrainName = TERRAIN_DEF[cell.terrain]?.name || '平原';
+            const baseDef = 10 + (TERRAIN_DEF[cell.terrain]?.def || 0);
+            let defBonus = 0;
+            if (cell.building === 'fort') {
+                let bDef = 20;
+                if (cell.terrain === 'hill') bDef = 30;
+                if (cell.terrain === 'mountain') bDef = 40;
+                defBonus = bDef;
+            }
+            const totalDef = baseDef + defBonus;
+            const buildingName = cell.building ? BUILDINGS[cell.building]?.name : '无';
+            const canBuild = !cell.building;
+            const buildHtml = canBuild ? `
+            <div class="modal-actions">
+              <select id="building-select" style="padding:6px;background:#1a1a1a;color:var(--text);border:1px solid #444;border-radius:4px;font-family:var(--font-serif);font-size:0.7rem;min-height:32px;word-wrap:break-word;">
+                ${Object.entries(BUILDINGS).map(([id,b])=>`<option value="${id}">${b.name} (¥${b.cost})</option>`).join('')}
+              </select>
+              <button class="btn" onclick="window.buildOnCell('${cell.id}')">修建</button>
+            </div>` : `
+            <div class="modal-actions">
+              <button class="btn btn-red" onclick="window.demolishOnCell('${cell.id}')">拆除建筑(返还50%)</button>
+            </div>`;
+            showModal(`
+            <h3>${cell.id} - 赫国地块</h3>
+            <div class="modal-body">
+              <p>所属国家：赫国</p>
+              <p>地形类型：${terrainName}</p>
+              <p>防御值：${totalDef} (基础${baseDef}${defBonus? '+堡垒'+defBonus:''})</p>
+              <p>已建建筑：${buildingName}</p>
+              <p>建筑槽位：${canBuild?'空闲':'已占用'}</p>
+            </div>
+            ${buildHtml}
+            <div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>
+          `, { shelveType: 'cellDetail', shelveTitle: '地块详情' });
+        }
+
+        window.buildOnCell = function(cellId) {
+            const cell = state.mapCells.find(c => c.id === cellId);
+            if (!cell || cell.building) return;
+            const sel = document.getElementById('building-select');
+            const bId = sel?.value;
+            if (!bId || !BUILDINGS[bId]) return;
+            const b = BUILDINGS[bId];
+            if (state.money < b.cost) { toast('金钱不足！需要¥' + b.cost);
+                closeModal(); return; }
+            state.money -= b.cost;
+            cell.building = bId;
+            state.totalBuildings++;
+            state.allBuildings.push(bId);
+            logEvent('system', '修建建筑', `${b.name} 建于 ${cell.id}`);
+            if (state.totalBuildings >= 5) unlockAchievement('builder');
+            const uniqueB = new Set(state.allBuildings);
+            if (uniqueB.size >= 5) unlockAchievement('all_rounder');
+            removePendingByType('cellDetail');
+            closeModal();
+            calculateProduction();
+            renderResources();
+            renderMap();
+            toast('✅ 已修建' + b.name);
+        };
+
+        window.demolishOnCell = function(cellId) {
+            const cell = state.mapCells.find(c => c.id === cellId);
+            if (!cell || !cell.building) return;
+            const b = BUILDINGS[cell.building];
+            const refund = Math.floor(b.cost * 0.5);
+            state.money += refund;
+            cell.building = null;
+            logEvent('system', '拆除建筑', `返还¥${refund}`);
+            removePendingByType('cellDetail');
+            closeModal();
+            calculateProduction();
+            renderResources();
+            renderMap();
+            toast('已拆除，返还¥' + refund);
+        };
+
+        function showForeignCellDetail(cell, countryId) {
+            const terrainName = TERRAIN_DEF[cell.terrain]?.name || '平原';
+            const atWar = state.wars.includes(countryId);
+            const hasClaim = state.claims.includes(countryId);
+            const rel = state.relations[countryId] ?? 50;
+            const relText = rel > 70 ? '友好' : (rel >= 30 ? '一般' : '敌视');
+            showModal(`
+            <h3>${cell.id} - ${COUNTRIES[countryId]?.name || countryId}</h3>
+            <div class="modal-body">
+              <p>所属国家：${COUNTRIES[countryId]?.name || countryId}</p>
+              <p>地形类型：${terrainName}</p>
+              <p>与赫国关系：${rel} (${relText})</p>
+              ${atWar?'<p style="color:var(--red);font-weight:700;">⚔️ 战争状态</p>':''}
+            </div>
+            <div class="modal-actions">
+              ${atWar ? `<button class="btn btn-red" onclick="window.attackCell('${cell.id}','${countryId}')">⚔️ 攻击此地块</button>` : ''}
+              ${!atWar && hasClaim ? `<button class="btn" style="border-color:var(--gold);" onclick="window.declareClaimWar('${countryId}')">⭐ 宣称战争</button>` : ''}
+              ${!atWar && !hasClaim ? `<button class="btn btn-red" onclick="window.declareWarAndAttack('${cell.id}','${countryId}')">⚔️ 宣战并攻击</button>` : ''}
+              <button class="btn" onclick="closeModal()">关闭</button>
+            </div>
+          `, { shelveType: 'cellDetail', shelveTitle: '地块详情' });
+        }
+
+        // ========== 战争系统 ==========
+        window.declareWarAndAttack = function(cellId, countryId) {
+            if (state.attacksThisTurn >= 3) { toast('每回合最多攻击3次！');
+                closeModal(); return; }
+            if (state.money < 1000) { toast('金钱不足，需要¥1000军费');
+                closeModal(); return; }
+            showModal(`
+            <h3>确认宣战</h3>
+            <div class="modal-body">确定向${COUNTRIES[countryId]?.name}宣战并攻击？将影响所有国家关系(-20)，稳定度-10。</div>
+            <div class="modal-actions">
+              <button class="btn btn-red" onclick="window.confirmDeclareWar('${cellId}','${countryId}',false)">确认宣战</button>
+              <button class="btn" onclick="closeModal()">取消</button>
+            </div>
+          `);
+        };
+
+        window.declareClaimWar = function(countryId) {
+            if (state.attacksThisTurn >= 3) { toast('每回合最多攻击3次！');
+                closeModal(); return; }
+            if (state.money < 1000) { toast('金钱不足');
+                closeModal(); return; }
+            showModal(`
+            <h3>确认宣称战争</h3>
+            <div class="modal-body">以宣称权对${COUNTRIES[countryId]?.name}宣战。稳定度-5，不影响其他国家关系。</div>
+            <div class="modal-actions">
+              <button class="btn btn-red" onclick="window.confirmDeclareWar('','${countryId}',true)">确认</button>
+              <button class="btn" onclick="closeModal()">取消</button>
+            </div>
+          `);
+        };
+
+        window.confirmDeclareWar = function(cellId, countryId, isClaim) {
+            if (!state.wars.includes(countryId)) state.wars.push(countryId);
+            if (isClaim) {
+                state.stability = clamp(state.stability - 5, 0, 100);
+            } else {
+                OTHER_COUNTRIES.forEach(c => { if (c !== countryId) state.relations[c] = clamp(state.relations[c] -
+                        20, -100, 100); });
+                state.stability = clamp(state.stability - 10, 0, 100);
+                state.relations[countryId] = -100;
+            }
+            logEvent('war', '宣战', `对${COUNTRIES[countryId]?.name}宣战`);
+            closeModal();
+            calculateProduction();
+            renderResources();
+            if (cellId) window.attackCell(cellId, countryId);
+            else toast('已宣战！请点击目标地块发起攻击');
+        };
+
+        window.attackCell = function(cellId, countryId) {
+            if (state.attacksThisTurn >= 3) { toast('每回合最多攻击3次！');
+                closeModal(); return; }
+            if (state.money < 1000) { toast('金钱不足，需要¥1000军费');
+                closeModal(); return; }
+            const cell = state.mapCells.find(c => c.id === cellId);
+            if (!cell || cell.type !== 'land') return;
+            const neighbors = getNeighbors(cell);
+            const hasAdjacent = neighbors.some(n => n.type === 'land' && (n.country === 'rui' || n.occupiedBy ===
+                'rui'));
+            const hasOceanNeighbor = neighbors.some(n => n.type === 'ocean');
+            const hasCoastalRui = state.mapCells.some(c2 => c2.type === 'land' && (c2.country === 'rui' || c2
+                .occupiedBy === 'rui') && c2.terrain === 'coast');
+            const canAmphibious = hasOceanNeighbor && hasCoastalRui;
+            if (!hasAdjacent && !canAmphibious) {
+                toast('目标地块不接壤且无法跨海攻击！');
+                closeModal();
+                return;
+            }
+            state.money -= 1000;
+            state.attacksThisTurn++;
+            const techCount = state.researchedTechs.length;
+            const techCoeff = 1.0 + 0.3 * techCount;
+            const defBonus = TERRAIN_DEF[cell.terrain]?.def || 0;
+            let fortBonus = 0;
+            if (cell.building === 'fort') { fortBonus = 20; if (cell.terrain === 'hill') fortBonus = 30; if (cell
+                    .terrain === 'mountain') fortBonus = 40; }
+            let defense = 10 + defBonus + fortBonus;
+            if (cell.flying) defense = Math.floor(defense * 0.5);
+            const defenderArmy = Math.max(10, Math.floor(state.army * 0.5));
+            const randomFactor = rand(5, 15);
+            let winRate = (techCoeff * state.army * 100) / (defense * defenderArmy * randomFactor);
+            if (state.researchedTechs.includes('nuke')) winRate *= 1.15;
+            if (cell.terrain === 'mountain') winRate *= 0.9;
+            if (!hasAdjacent && canAmphibious) {
+                if (state.army < 150) winRate *= 0.90;
+            }
+            if (cell.flying) winRate *= 0.8;
+            if (state.deficitActive) winRate *= 0.85;
+            winRate = clamp(winRate * 100, 1, 99);
+            const roll = Math.random() * 100;
+            const won = roll <= winRate;
+            if (won) {
+                cell.country = 'rui';
+                cell.occupiedBy = null;
+                cell.building = null;
+                cell.flying = false;
+                logEvent('war', '攻占地块', `成功攻占${cell.id} (胜率${Math.round(winRate)}%)`);
+                toast('✅ 攻占成功！');
+                updateFlyingStatus();
+                checkCountryConquered(countryId);
+            } else {
+                state.army = Math.max(0, Math.floor(state.army * 0.9));
+                logEvent('war', '攻击失败', `${cell.id}攻击失败 (胜率${Math.round(winRate)}%)`);
+                toast('❌ 攻击失败，军队损失10%');
+            }
+            closeModal();
+            calculateProduction();
+            renderResources();
+            renderMap();
+        };
+
+        function checkCountryConquered(countryId) {
+            const remaining = state.mapCells.filter(c => c.type === 'land' && c.country === countryId && c
+                .occupiedBy !== 'rui');
+            if (remaining.length === 0 && OTHER_COUNTRIES.includes(countryId)) {
+                state.wars = state.wars.filter(w => w !== countryId);
+                showModal(`
+              <h3>${COUNTRIES[countryId]?.name}已被完全占领</h3>
+              <div class="modal-body">选择处理方式：</div>
+              <div class="modal-actions">
+                <button class="btn btn-red" onclick="window.annexCountry('${countryId}')">直接吞并</button>
+                <button class="btn" onclick="window.puppetCountry('${countryId}')">扶植傀儡(¥3000)</button>
+                <button class="btn btn-green" onclick="window.withdrawCountry('${countryId}')">撤军保留主权</button>
+              </div>
+            `);
+            }
+        }
+
+        window.annexCountry = function(countryId) {
+            OTHER_COUNTRIES.forEach(c => { if (c !== countryId) state.relations[c] = clamp(state.relations[c] - 15, -
+                    100, 100); });
+            state.stability = clamp(state.stability - 10, 0, 100);
+            state.conqueredCountries.push(countryId);
+            logEvent('war', '吞并', `吞并${COUNTRIES[countryId]?.name}`);
+            unlockAchievement('imperialist');
+            closeModal();
+            renderMap();
+        };
+        window.puppetCountry = function(countryId) {
+            if (state.money < 3000) { toast('金钱不足');
+                closeModal(); return; }
+            state.money -= 3000;
+            state.relations[countryId] = 60;
+            logEvent('diplomacy', '扶植傀儡', `${COUNTRIES[countryId]?.name}成为傀儡`);
+            closeModal();
+        };
+        window.withdrawCountry = function(countryId) {
+            state.relations[countryId] = 0;
+            state.stability = clamp(state.stability + 5, 0, 100);
+            unlockAchievement('righteous');
+            logEvent('diplomacy', '撤军', `${COUNTRIES[countryId]?.name}保留主权`);
+            closeModal();
+        };
+
+        // ========== 外交系统 ==========
+        window.openDiplomacy = function() {
+            let html =
+                '<h3>外交面板</h3><div class="modal-body" style="max-height:50vh;overflow-y:auto;">';
+            for (const cid of OTHER_COUNTRIES) {
+                const c = COUNTRIES[cid];
+                const rel = state.relations[cid] ?? 50;
+                const relClass = rel > 70 ? 'rel-good' : (rel >= 30 ? 'rel-mid' : 'rel-bad');
+                const atWar = state.wars.includes(cid);
+                const canTrade = rel > 70 && !atWar;
+                const isAllied = state.alliances.includes(cid);
+                html += `<div class="diplo-row">
+              <span class="diplo-name">${c.shortName}</span>
+              <span>地块:${c.tiles}</span>
+              <span class="diplo-rel ${relClass}">关系:${rel}</span>
+              <span>${c.system}</span>
+              ${atWar?'<span style="color:var(--red);">⚔️</span>':''}
+              ${!atWar?`<button class="btn" onclick="window.improveRelation('${cid}')">改善</button>`:''}
+              ${canTrade?`<button class="btn btn-green" onclick="window.openTrade('${cid}')">贸易</button>`:''}
+              ${!atWar?`<button class="btn btn-red" onclick="window.declareWarFromDiplo('${cid}')">宣战</button>`:''}
+              ${!atWar && rel>80 && !isAllied?`<button class="btn" onclick="window.formAlliance('${cid}')">同盟</button>`:''}
+              ${!atWar && rel<20?`<button class="btn" onclick="window.applySanction('${cid}')">制裁</button>`:''}
+            </div>`;
+            }
+            html += '</div><div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+            showModal(html, { shelveType: 'diplomacy', shelveTitle: '外交面板' });
+        };
+
+        window.improveRelation = function(countryId) {
+            const cost = (state.relations[countryId] ?? 50) > 60 ? 2000 : 3000;
+            if (state.money < cost) { toast('金钱不足！需要¥' + cost);
+                closeModal(); return; }
+            state.money -= cost;
+            state.relations[countryId] = clamp((state.relations[countryId] ?? 50) + 10, -100, 100);
+            logEvent('diplomacy', '改善关系', `${COUNTRIES[countryId]?.name} 关系+10`);
+            removePendingByType('diplomacy');
+            closeModal();
+            window.openDiplomacy();
+            renderResources();
+            toast('关系+10');
+        };
+        window.declareWarFromDiplo = function(countryId) {
+            if (state.wars.includes(countryId)) return;
+            showModal(`
+            <h3>确认宣战</h3>
+            <div class="modal-body">向${COUNTRIES[countryId]?.name}宣战？所有关系-20，稳定度-10。</div>
+            <div class="modal-actions">
+              <button class="btn btn-red" onclick="window.doDeclareWar('${countryId}')">确认</button>
+              <button class="btn" onclick="closeModal()">取消</button>
+            </div>
+          `);
+        };
+        window.doDeclareWar = function(countryId) {
+            if (!state.wars.includes(countryId)) state.wars.push(countryId);
+            OTHER_COUNTRIES.forEach(c => { if (c !== countryId) state.relations[c] = clamp(state.relations[c] - 20, -
+                    100, 100); });
+            state.stability = clamp(state.stability - 10, 0, 100);
+            state.relations[countryId] = -100;
+            logEvent('war', '宣战', `对${COUNTRIES[countryId]?.name}宣战`);
+            removePendingByType('diplomacy');
+            closeModal();
+            renderResources();
+        };
+        window.formAlliance = function(countryId) {
+            if (state.alliances.includes(countryId)) return;
+            if (state.money < 5000) { toast('金钱不足，需要¥5000');
+                closeModal(); return; }
+            state.money -= 5000;
+            state.alliances.push(countryId);
+            state.relations[countryId] = clamp(state.relations[countryId] + 10, -100, 100);
+            logEvent('diplomacy', '缔结同盟', `与${COUNTRIES[countryId]?.name}缔结同盟`);
+            if (state.alliances.length >= 3) unlockAchievement('diplomacy_master');
+            removePendingByType('diplomacy');
+            closeModal();
+            window.openDiplomacy();
+            renderResources();
+        };
+        window.applySanction = function(countryId) {
+            if (state.sanctions.includes(countryId)) return;
+            if (state.money < 2000) { toast('金钱不足');
+                closeModal(); return; }
+            state.money -= 2000;
+            state.sanctions.push(countryId);
+            logEvent('diplomacy', '实施制裁', `对${COUNTRIES[countryId]?.name}实施制裁`);
+            removePendingByType('diplomacy');
+            closeModal();
+            window.openDiplomacy();
+            renderResources();
+            if (Math.random() < 0.3) {
+                if (!state.wars.includes(countryId)) state.wars.push(countryId);
+                toast('⚠️ ' + COUNTRIES[countryId]?.name + '被制裁后宣战！');
+                logEvent('war', '制裁引发战争', `${COUNTRIES[countryId]?.name}宣战`);
+            }
+        };
+        window.openTrade = function(countryId) {
+            showModal(`
+            <h3>贸易 - ${COUNTRIES[countryId]?.name}</h3>
+            <div class="modal-body">
+              <p>购买科技点：1科技=¥5000</p>
+              <p>购买军队：1军队=¥500</p>
+              <p>出口资源：1科技→¥3000</p>
+              <p>每回合贸易上限3次</p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn" onclick="window.tradeBuyTech('${countryId}')">买科技</button>
+              <button class="btn" onclick="window.tradeBuyArmy('${countryId}')">买军队</button>
+              <button class="btn" onclick="window.tradeExport('${countryId}')">出口资源</button>
+              <button class="btn" onclick="closeModal()">关闭</button>
+            </div>
+          `);
+        };
+        window.tradeBuyTech = function(countryId) {
+            if (state.money < 5000) { toast('金钱不足');
+                closeModal(); return; }
+            state.money -= 5000;
+            state.tech += 1;
+            state.relations[countryId] = clamp(state.relations[countryId] + 2, -100, 100);
+            logEvent('diplomacy', '贸易', `从${COUNTRIES[countryId]?.name}购买科技`);
+            closeModal();
+            renderResources();
+        };
+        window.tradeBuyArmy = function(countryId) {
+            if (state.money < 500) { toast('金钱不足');
+                closeModal(); return; }
+            state.money -= 500;
+            state.army += 1;
+            state.relations[countryId] = clamp(state.relations[countryId] + 2, -100, 100);
+            logEvent('diplomacy', '贸易', `从${COUNTRIES[countryId]?.name}购买军队`);
+            closeModal();
+            renderResources();
+        };
+        window.tradeExport = function(countryId) {
+            if (state.tech < 1) { toast('科技不足');
+                closeModal(); return; }
+            state.tech -= 1;
+            state.money += 3000;
+            state.relations[countryId] = clamp(state.relations[countryId] + 2, -100, 100);
+            logEvent('diplomacy', '贸易', `向${COUNTRIES[countryId]?.name}出口资源`);
+            closeModal();
+            renderResources();
+        };
+
+        // ========== 利益集团 ==========
+        window.openGroups = function() {
+            let html = '<h3>利益集团</h3><div class="modal-body" style="max-height:55vh;overflow-y:auto;">';
+            for (const [gid, g] of Object.entries(state.groups)) {
+                const sup = g.support,
+                    rad = g.radical;
+                let status = '稳定',
+                    statusColor = '#888';
+                if (sup > 70 && rad < 20) { status = '忠心耿耿';
+                    statusColor = '#2ecc71'; } else if (rad > 70) { status = '蠢蠢欲动';
+                    statusColor = '#e74c3c'; } else if (rad > 50) { status = '暗流涌动';
+                    statusColor = '#f39c12'; } else if (sup < -20) { status = '离心离德';
+                    statusColor = '#e74c3c'; }
+                const supColor = sup > 50 ? '#2ecc71' : (sup > 0 ? '#f39c12' : '#e74c3c');
+                const radColor = rad > 60 ? '#e74c3c' : (rad > 30 ? '#f39c12' : '#888');
+                html += `<div style="border:1px solid #333;border-radius:6px;padding:8px;margin:6px 0;background:#1a1a1a;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:var(--gold);">${g.name}</strong>
+                <span style="color:${statusColor};font-size:0.7rem;">${status}</span>
+              </div>
+              <div style="font-size:0.65rem;color:#aaa;">领袖: ${g.leader}${g.trait?' ('+g.trait+')':''}</div>
+              <div style="margin-top:4px;font-size:0.7rem;">
+                <span>支持度: <span style="color:${supColor};font-weight:700;">${sup}</span></span>
+                <div style="background:#111;height:8px;border-radius:4px;margin:2px 0;overflow:hidden;"><div style="width:${clamp(sup+50,0,150)*0.667}%;height:100%;background:${supColor};border-radius:4px;transition:width 0.3s;"></div></div>
+              </div>
+              <div style="font-size:0.7rem;">
+                <span>激进度: <span style="color:${radColor};font-weight:700;">${rad}</span></span>
+                <div style="background:#111;height:8px;border-radius:4px;margin:2px 0;overflow:hidden;"><div style="width:${rad}%;height:100%;background:${radColor};border-radius:4px;transition:width 0.3s;"></div></div>
+              </div>
+            </div>`;
+            }
+            html +=
+                '</div><div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+            showModal(html);
+        };
+
+        function checkGroupConflicts() {
+            const g = state.groups;
+            const pairs = [
+                ['landlord', 'capitalist'],
+                ['landlord', 'worker'],
+                ['capitalist', 'worker'],
+                ['military', 'worker']
+            ];
+            pairs.forEach(([a, b]) => {
+                if (g[a].support > 50 && g[b].support > 50) {
+                    state.stability = clamp(state.stability - 15, 0, 100);
+                    logEvent('system', '集团冲突', `${g[a].name}与${g[b].name}冲突，稳定度-15`);
+                }
+            });
+            if (g.military.support > 40 && g.landlord.support > 40) {
+                state.stability = clamp(state.stability + 10, 0, 100);
+                logEvent('system', '集团联合', '军队与地主联合，稳定度+10');
+            }
+        }
+
+        // ========== 法律系统 ==========
+        window.openLaws = function() {
+            let html =
+                '<h3>法律系统</h3><div class="modal-body" style="max-height:55vh;overflow-y:auto;">';
+            for (const [lawKey, lawDef] of Object.entries(LAW_DEFS)) {
+                html += `<div class="law-group"><h4>${lawDef.name}</h4>`;
+                const currentLaw = state.laws[lawKey];
+                for (const [optKey, opt] of Object.entries(lawDef.options)) {
+                    const isCurrent = currentLaw === optKey;
+                    const canSwitch = canSwitchLaw(lawKey, optKey);
+                    const cls = isCurrent ? 'law-option current' : (canSwitch ? 'law-option available' :
+                        'law-option locked');
+                    html +=
+                        `<button class="${cls}" onclick="${canSwitch?`window.switchLaw('${lawKey}','${optKey}')`:`window.lawLockedToast('${lawKey}','${optKey}')`}">
+                  ${opt.name} ${isCurrent?'(当前)':''}
+                  <span class="law-effects">前提:${opt.req} | ${opt.effects}</span>
+                </button>`;
+                }
+                html += '</div>';
+            }
+            html +=
+                '</div><div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+            showModal(html, { shelveType: 'law', shelveTitle: '法律面板' });
+        };
+
+        function canSwitchLaw(lawKey, optKey) {
+            const opt = LAW_DEFS[lawKey].options[optKey];
+            const g = state.groups;
+            if (lawKey === 'fundamental') {
+                if (optKey === 'socialism') return g.worker.support > 60 && state.tech > 5 && state.stability > 40;
+                if (optKey === 'capitalism') return g.capitalist.support > 50;
+                if (optKey === 'militarism') return g.military.support > 55 && g.landlord.support > 40 && state
+                    .army >= 180;
+            }
+            if (lawKey === 'governance') {
+                if (optKey === 'parliamentary') return g.capitalist.support > 40 && state.money > 3000;
+                if (optKey === 'presidential') return state.army > 30 || state.money > 5000;
+                if (optKey === 'monarchy') return g.landlord.support > 50 && state.army > 40;
+                if (optKey === 'oneparty') return Math.max(...['landlord', 'capitalist', 'worker', 'military'].map(
+                    k => g[k].support)) > 70 && state.tech > 3;
+            }
+            if (lawKey === 'election') {
+                if (optKey === 'dictatorship') return state.army > 50 && g.military.radical < 30;
+                if (optKey === 'universal') return g.worker.support > 35 && g.capitalist.support > 30;
+                if (optKey === 'qualified') return g.capitalist.support > 20 || g.landlord.support > 20;
+            }
+            if (lawKey === 'citizenship') {
+                if (optKey === 'slavery') return g.landlord.support > 45 && state.army > 30;
+                if (optKey === 'free') return g.worker.support > 25 || g.capitalist.support > 40;
+            }
+            if (lawKey === 'welfare') {
+                if (optKey === 'none') return g.capitalist.support > 35 && state.money < 8000;
+                if (optKey === 'social') return g.worker.support > 50 && state.money > 6000;
+            }
+            if (lawKey === 'foreign') {
+                if (optKey === 'exclusive') return state.army > 40 || g.landlord.support > 50;
+                if (optKey === 'open') return g.capitalist.support > 45 && state.tech > 4;
+            }
+            return false;
+        }
+        window.lawLockedToast = function(lawKey, optKey) {
+            const opt = LAW_DEFS[lawKey].options[optKey];
+            toast('❌ 前置条件未满足: ' + opt.req);
+        };
+        window.switchLaw = function(lawKey, optKey) {
+            if (state.laws[lawKey] === optKey) { closeModal(); return; }
+            if (!canSwitchLaw(lawKey, optKey)) { toast('前置条件未满足！');
+                closeModal(); return; }
+            if (lawKey === 'fundamental') {
+                showModal(`
+              <h3>确认切换根本制度</h3>
+              <div class="modal-body">确定将根本制度切换为${LAW_DEFS[lawKey].options[optKey].name}？国名将变更。</div>
+              <div class="modal-actions">
+                <button class="btn btn-red" onclick="window.confirmSwitchLaw('${lawKey}','${optKey}')">确认</button>
+                <button class="btn" onclick="closeModal()">取消</button>
+              </div>
+            `);
+                return;
+            }
+            window.confirmSwitchLaw(lawKey, optKey);
+        };
+        window.confirmSwitchLaw = function(lawKey, optKey) {
+            state.laws[lawKey] = optKey;
+            const opt = LAW_DEFS[lawKey].options[optKey];
+            if (opt.apply) opt.apply();
+            logEvent('law', '法律变更', `${LAW_DEFS[lawKey].name}: ${opt.name}`);
+            if (lawKey === 'fundamental') updateCountryName();
+            removePendingByType('law');
+            closeModal();
+            calculateProduction();
+            renderResources();
+            window.openLaws();
+            toast('✅ 法律已切换');
+        };
+
+        // ========== 科技研究 ==========
+        window.openResearch = function() {
+            let html = '<h3>科技研究</h3><div class="modal-body" style="max-height:55vh;overflow-y:auto;">';
+            if (state.currentResearch) {
+                html +=
+                    `<p>当前研究: ${state.currentResearch.name} (剩余${state.currentResearch.turnsRemaining}回合)</p><hr>`;
+            }
+            TECH_DEFS.forEach(t => {
+                const done = state.researchedTechs.includes(t.id);
+                const inProgress = state.currentResearch?.id === t.id;
+                const canResearch = !state.currentResearch && !done && state.money >= t.cost && (!t.hidden ||
+                    state.researchedTechs.length >= 2);
+                if (t.hidden && state.researchedTechs.length < 2) return;
+                const cls = done ? 'law-option current' : (canResearch ? 'law-option available' : 'law-option locked');
+                html += `<button class="${cls}" onclick="${canResearch?`window.startResearch('${t.id}')`:''}" ${canResearch?'':'disabled'}>
+              ${t.name} (${t.turns}年,¥${t.cost}) ${done?'✅已完成':''} ${inProgress?'⏳研究中':''}
+            </button>`;
+            });
+            html +=
+                '</div><div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+            showModal(html, { shelveType: 'research', shelveTitle: '研究面板' });
+        };
+        window.startResearch = function(techId) {
+            const t = TECH_DEFS.find(tt => tt.id === techId);
+            if (!t || state.currentResearch || state.researchedTechs.includes(techId)) return;
+            if (state.money < t.cost) { toast('金钱不足！需要¥' + t.cost);
+                closeModal(); return; }
+            state.money -= t.cost;
+            state.currentResearch = { id: t.id, name: t.name, turnsRemaining: t.turns, cost: t.cost };
+            logEvent('research', '开始研究', t.name);
+            removePendingByType('research');
+            closeModal();
+            calculateProduction();
+            renderResources();
+        };
+
+        function updateResearch() {
+            if (!state.currentResearch) return;
+            state.currentResearch.turnsRemaining--;
+            if (state.currentResearch.turnsRemaining <= 0) {
+                const t = TECH_DEFS.find(tt => tt.id === state.currentResearch.id);
+                state.researchedTechs.push(t.id);
+                if (t.effect) t.effect();
+                logEvent('research', '研究完成', t.name);
+                toast('🔬 研究完成: ' + t.name);
+                state.currentResearch = null;
+                if (state.researchedTechs.length >= 2) state.researchUnlocked.space = true;
+            }
+            renderResources();
+        }
+
+        // ========== 事件系统 ==========
+        const ALL_EVENTS = [
+            { id: 'ev1', name: '国有化浪潮', cond: () => true, narrative: '深夜，总统办公室的红色专线电话骤然响起。电话那头，能源部长声音颤抖："大统领，出大事了……赫国石油公司三号炼油厂发生爆炸，四十余名工人遇难。初步调查显示，是管理层长期忽视安全规程导致。现在全国工会已经联合起来，要求将能源产业收归国有。议会大楼外聚集了数万抗议者，他们高呼\'国家资源属于人民\'。"您走到窗前，可以看到远处议会方向升起的火光。',
+                options: [
+                    { text: 'A. 强力推行国有化', effects: '工农支持度+20，激进度-10；资本家支持度-25，激进度+30；地主支持度-10；每回合金钱产出永久-15%；每回合科技点产出永久+10%；稳定度-5',
+                        apply: () => { adjustGroup('worker', 20, -10);
+                            adjustGroup('capitalist', -25, 30);
+                            adjustGroup('landlord', -10, 0);
+                            state.moneyProduction *= 0.85;
+                            state.techProduction *= 1.1;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'B. 保护私有产权，仅处罚款', effects: '资本家支持度+15，激进度-10；工农支持度-10，激进度+20；消耗金钱2000；稳定度+3',
+                        apply: () => { adjustGroup('capitalist', 15, -10);
+                            adjustGroup('worker', -10, 20);
+                            state.money -= 2000;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'C. 折中：政府入股保留私有', effects: '所有集团支持度+5；消耗金钱3000；稳定度+5',
+                        apply: () => { ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g,
+                                5, 0));
+                            state.money -= 3000;
+                            state.stability = clamp(state.stability + 5, 0, 100); } }, ] },
+            { id: 'ev2', name: '对外军事挑衅', cond: () => OTHER_COUNTRIES.some(c => (state.relations[c] ?? 50) < 60),
+                narrative: '国防部长面色凝重地走进办公室，将一份情报文件放在您面前："大统领，这是边境侦察部队传回的最新情报。某国在争议边境地区调动了两个装甲旅，并在我国边境线附近修建了临时军事设施。参谋部认为，对方在试探我方的反应底线。如果我们此时示弱，只会助长对方的嚣张气焰。但如果反应过度，可能将两国拖入战争泥潭。军方希望您做出决断。"',
+                options: [
+                    { text: 'A. 批准有限度打击', effects: '获得宣称权；军队支持度+20，激进度-10；地主支持度+15；资本家激进度+10；消耗金钱5000；与他国关系-15；稳定度-5',
+                        apply: () => { const c = OTHER_COUNTRIES.find(c => (state.relations[c] ?? 50) < 60); if (c) state
+                                .claims.push(c);
+                            adjustGroup('military', 20, -10);
+                            adjustGroup('landlord', 15, 0);
+                            adjustGroup('capitalist', 0, 10);
+                            state.money -= 5000;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] - 15, -
+                                100, 100));
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'B. 以外交手段解决', effects: '该国关系+10；军队激进度+15；工农支持度+5；稳定度+5',
+                        apply: () => { const c = OTHER_COUNTRIES.find(c => (state.relations[c] ?? 50) < 60); if (c) state
+                                .relations[c] = clamp(state.relations[c] + 10, -100, 100);
+                            adjustGroup('military', 0, 15);
+                            adjustGroup('worker', 5, 0);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 秘密军事演练威慑', effects: '消耗金钱2000；军队数量+10；该国关系-5；30%概率获得宣称',
+                        apply: () => { state.money -= 2000;
+                            state.army += 10; const c = OTHER_COUNTRIES.find(c => (state.relations[c] ?? 50) <
+                                60); if (c) { state.relations[c] = clamp(state.relations[c] - 5, -100,
+                                100); if (Math.random() < 0.3) state.claims.push(c); } } }, ] },
+            { id: 'ev3', name: '工人大罢工', cond: () => state.laws.welfare === 'none', narrative: '全国工业带陷入瘫痪。从首都到南方港口城市，工人们走上街头，高举"我们要活下去"的标语。工会代表在总统府外静坐，递交的请愿书措辞恳切而坚决："大统领，我们并非要推翻您的统治。我们只是要一个能看得起病、养得起老的社会。如果您再不回应，下一次罢工将从工厂蔓延到铁轨、港口和电网。"',
+                options: [
+                    { text: 'A. 答应诉求推行社保', effects: '福利待遇切换为有社会保障；资本家激进度+20；消耗金钱3000；稳定度+5',
+                        apply: () => { state.laws.welfare = 'social';
+                            adjustGroup('capitalist', 0, 20);
+                            state.money -= 3000;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 调动军队镇压', effects: '军队支持度+10，激进度-5；工农支持度-30，激进度+35；资本家支持度+15；本回合金钱产出归零；稳定度-15',
+                        apply: () => { adjustGroup('military', 10, -5);
+                            adjustGroup('worker', -30, 35);
+                            adjustGroup('capitalist', 15, 0);
+                            state.moneyProduction *= 0;
+                            state.stability = clamp(state.stability - 15, 0, 100); } },
+                    { text: 'C. 承诺逐步改善', effects: '工农支持度+5，激进度-5；资本家支持度+5；稳定度+3',
+                        apply: () => { adjustGroup('worker', 5, -5);
+                            adjustGroup('capitalist', 5, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev4', name: '科技丑闻', cond: () => state.tech >= 2, narrative: '一份匿名举报信被送到您的办公桌上。信中详细揭露了赫国最高科学研究院院长艾伦·索瓦克博士及其团队在过去五年间伪造实验数据、骗取国家研究经费的丑闻。举报者自称是该院前研究员，因拒绝参与造假而被排挤出走。当您的调查人员秘密核实时，发现信中提到的多个"重大突破"确实存在数据矛盾的痕迹。',
+                options: [
+                    { text: 'A. 彻底清查严惩', effects: '科技点-2；工农支持度+10；资本家支持度-10；每回合科技点产出永久+0.2；稳定度+5',
+                        apply: () => { state.tech -= 2;
+                            adjustGroup('worker', 10, 0);
+                            adjustGroup('capitalist', -10, 0);
+                            state.techProduction += 0.2;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 冷处理保形象', effects: '资本家支持度+15；工农激进度+15；每回合科技点产出永久-0.2；消耗金钱2000；稳定度-5',
+                        apply: () => { adjustGroup('capitalist', 15, 0);
+                            adjustGroup('worker', 0, 15);
+                            state.techProduction -= 0.2;
+                            state.money -= 2000;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 借机改革科研体制', effects: '科技点-1；每回合科技点产出永久+0.3；所有集团支持度+3；消耗金钱2000；解锁成就科学治国',
+                        apply: () => { state.tech -= 1;
+                            state.techProduction += 0.3;
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g, 3,
+                                0));
+                            state.money -= 2000;
+                            unlockAchievement('science_governance'); } }, ] },
+            { id: 'ev5', name: '地主要求恢复特权', cond: () => state.groups.landlord.support > 0,
+                narrative: '以老贵族哈罗德·冯·施泰因男爵为首的地主集团代表，身着传统礼服步入总统办公室。男爵将一份羊皮纸卷轴放在您面前，语气中带着不容置疑的威严："大统领，我们这些土地家族世代守护这片国土，如今却眼睁睁看着商人们买走我们祖传的田产。我们请求恢复传统土地制度，限制土地买卖。作为回报，我们将无条件支持您的政权。"',
+                options: [
+                    { text: 'A. 部分满足维护传统', effects: '地主支持度+25，激进度-20；资本家激进度+20；工农支持度-15；每回合金钱产出永久-10%；稳定度-3',
+                        apply: () => { adjustGroup('landlord', 25, -20);
+                            adjustGroup('capitalist', 0, 20);
+                            adjustGroup('worker', -15, 0);
+                            state.moneyProduction *= 0.9;
+                            state.stability = clamp(state.stability - 3, 0, 100); } },
+                    { text: 'B. 拒绝并推进土改', effects: '地主支持度-25，激进度+30；工农支持度+20，激进度-10；每回合金钱产出永久+5%；稳定度+5',
+                        apply: () => { adjustGroup('landlord', -25, 30);
+                            adjustGroup('worker', 20, -10);
+                            state.moneyProduction *= 1.05;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 拖延战术口头安抚', effects: '地主支持度+5，激进度-5；工农支持度-5',
+                        apply: () => { adjustGroup('landlord', 5, -5);
+                            adjustGroup('worker', -5, 0); } }, ] },
+            { id: 'ev6', name: '邻国内战', cond: () => OTHER_COUNTRIES.some(c => COUNTRIES[c]?.system === '军国主义'),
+                narrative: '深夜，一名身着便装的外国使者被秘密带入总统府地下会议室。此人自称是邻国反政府武装"自由阵线"的特使，带来了一个惊人的提议："大统领，我们国家的独裁者已经失去了民心。我们即将发动总起义，但需要外部支援。如果您愿意出兵帮助我们推翻暴政，我们承诺在胜利后将边境三个地块割让给赫国。这是天赐良机，但也有巨大的风险——如果我们失败，您将面对一个愤怒的邻国。"',
+                options: [
+                    { text: 'A. 武力干涉支持叛军', effects: '获得宣称权；军队数量-20；军队支持度+15；与军国主义国家关系-20；稳定度-5',
+                        apply: () => { const c = OTHER_COUNTRIES.find(c => COUNTRIES[c]?.system === '军国主义'); if (c) state
+                                .claims.push(c);
+                            state.army = Math.max(0, state.army - 20);
+                            adjustGroup('military', 15, 0);
+                            OTHER_COUNTRIES.forEach(c2 => state.relations[c2] = clamp(state.relations[c2] -
+                                20, -100, 100));
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'B. 严守中立人道援助', effects: '工农支持度+10；所有关系+5；消耗金钱1000；稳定度+5',
+                        apply: () => { adjustGroup('worker', 10, 0);
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 5, -
+                                100, 100));
+                            state.money -= 1000;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 秘密提供军火', effects: '消耗金钱3000，获得金钱5000；获得宣称权；30%被发现（关系-10）',
+                        apply: () => { state.money -= 3000;
+                            state.money += 5000; const c = OTHER_COUNTRIES.find(c => COUNTRIES[c]?.system ===
+                                '军国主义'); if (c) { state.claims.push(c); if (Math.random() < 0.3) {
+                                    state.relations[c] = clamp(state.relations[c] - 10, -100, 100); } } } }, ] },
+            { id: 'ev7', name: '选举年民调危机', cond: () => state.year === state.nextElectionYear,
+                narrative: '选举委员会主席带来了令人不安的消息："大统领，最新的内部民调显示，您的支持率已经跌到了危险线以下。我们在城市和乡村都进行了采样，结果非常一致——民众对经济状况和福利政策极度不满。按照目前的趋势，您在即将到来的大选中很可能落败。"选举团队负责人低声建议："我们可以通过一些\'技术手段\'来……影响民调结果。但这样做有风险，一旦被揭露后果不堪设想。"',
+                options: [
+                    { text: 'A. 非常手段操控舆论', effects: '所有集团激进度+15；消耗金钱4000；本次选举门槛降低20；稳定度-10',
+                        apply: () => { ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(
+                                g, 0, 15));
+                            state.money -= 4000;
+                            state.stability = clamp(state.stability - 10, 0, 100); } },
+                    { text: 'B. 公平透明选举', effects: '工农支持度+10；资本家支持度+5；军队激进度-5；稳定度+5',
+                        apply: () => { adjustGroup('worker', 10, 0);
+                            adjustGroup('capitalist', 5, 0);
+                            adjustGroup('military', 0, -5);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 发动支持者集会', effects: '消耗金钱1000；最高支持度集团支持度+10；其他集团激进度+5',
+                        apply: () => { state.money -= 1000;
+                            const maxG = getMaxSupportGroup(); if (maxG) adjustGroup(maxG, 10, 0);
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => { if (g !==
+                                    maxG) adjustGroup(g, 0, 5); }); } }, ] },
+            { id: 'ev8', name: '资本外逃', cond: () => state.groups.capitalist.support < 30,
+                narrative: '财政部长冲进办公室，额头布满汗珠："大统领，大事不好！过去48小时内，赫国主要商业银行的境外转账量暴增了300%。资本家们在秘密转移资产。如果放任不管，我们的外汇储备将在两周内枯竭。但如果强行管制，您将彻底失去商界的信任。"您打开股票软件，看到赫国指数正在经历断崖式下跌。',
+                options: [
+                    { text: 'A. 资本管制强行阻止', effects: '资本家支持度-20，激进度+30；工农支持度+15；每回合金钱产出永久-5%；稳定度-5',
+                        apply: () => { adjustGroup('capitalist', -20, 30);
+                            adjustGroup('worker', 15, 0);
+                            state.moneyProduction *= 0.95;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'B. 减税挽留', effects: '资本家支持度+20，激进度-10；消耗金钱3000；未来5回合每回合金钱产出+10%；稳定度+3',
+                        apply: () => { adjustGroup('capitalist', 20, -10);
+                            state.money -= 3000;
+                            state.moneyProduction *= 1.1;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'C. 国有化银行', effects: '资本家支持度-30，激进度+40；工农支持度+20；每回合金钱产出永久-10%；每回合科技点产出永久+5%；获得金钱2000；稳定度-8',
+                        apply: () => { adjustGroup('capitalist', -30, 40);
+                            adjustGroup('worker', 20, 0);
+                            state.moneyProduction *= 0.9;
+                            state.techProduction *= 1.05;
+                            state.money += 2000;
+                            state.stability = clamp(state.stability - 8, 0, 100); } }, ] },
+            { id: 'ev9', name: '军事政变流言', cond: () => state.groups.military.radical > 40,
+                narrative: '国家安全顾问关掉办公室的灯，压低声音说："大统领，我们的线人刚刚传回消息。有三名高级将领在两天前的一次私人聚会中讨论了\'换人\'的可能性。其中一人提到了您的名字。目前证据还不够充分，不能直接逮捕——但如果我们不采取行动，可能就来不及了。是清洗，还是安抚？这不仅是政治问题，更是生死问题。"',
+                options: [
+                    { text: 'A. 先发制人清洗', effects: '军队支持度-25，激进度+20；军队数量-15；地主支持度+10，资本家支持度+10；稳定度-5',
+                        apply: () => { adjustGroup('military', -25, 20);
+                            state.army = Math.max(0, state.army - 15);
+                            adjustGroup('landlord', 10, 0);
+                            adjustGroup('capitalist', 10, 0);
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'B. 安抚增加军费', effects: '军队支持度+20，激进度-20；消耗金钱4000；军队数量+10；稳定度+3',
+                        apply: () => { adjustGroup('military', 20, -20);
+                            state.money -= 4000;
+                            state.army += 10;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'C. 暗中调查', effects: '消耗金钱1000；50%概率查明真相（激进度归零+成就明察秋毫），50%政变发生（军队数量-30，消耗金钱5000）',
+                        apply: () => { state.money -= 1000; if (Math.random() < 0.5) { adjustGroup(
+                                    'military', 0, -40);
+                                unlockAchievement('clear_truth'); } else { state.army = Math.max(0, state
+                                    .army - 30);
+                                state.money -= 5000;
+                                logEvent('system', '政变发生', '军队-30,金钱-5000'); } } }, ] },
+            { id: 'ev10', name: '大瘟疫流行', cond: () => true, narrative: '首例病例出现在南方港口城市的一个海鲜市场。三周后，全国感染人数突破十万。医院走廊里挤满了人，呼吸机告急，医护人员在防护服里热到虚脱。卫生部长在镜头前用沙哑的声音说："大统领，这种病毒我们从未见过。它传播速度快得惊人，致死率约3%。如果不采取极端措施，我们预计未来三个月内将有五十万人死亡。但如果封锁全国，经济将遭受重创。请告诉我，您选择救生命还是救经济？"',
+                options: [
+                    { text: 'A. 严密封锁不计成本', effects: '消耗金钱6000；工农支持度+15，激进度-10；资本家激进度+20；每回合科技点产出临时-0.3/年（持续2回合）；稳定度+5',
+                        apply: () => { state.money -= 6000;
+                            adjustGroup('worker', 15, -10);
+                            adjustGroup('capitalist', 0, 20);
+                            state.techProduction -= 0.3;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 有限管控保经济', effects: '工农激进度+25；资本家支持度+15；军队数量-5；每回合金钱产出永久-5%；稳定度-10',
+                        apply: () => { adjustGroup('worker', 0, 25);
+                            adjustGroup('capitalist', 15, 0);
+                            state.army = Math.max(0, state.army - 5);
+                            state.moneyProduction *= 0.95;
+                            state.stability = clamp(state.stability - 10, 0, 100); } },
+                    { text: 'C. 强制疫苗接种', effects: '消耗金钱3000；每回合科技点产出永久+0.2；所有集团支持度+5，激进度+5；稳定度+3',
+                        apply: () => { state.money -= 3000;
+                            state.techProduction += 0.2;
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g, 5,
+                                5));
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev11', name: '发现稀有资源', cond: () => true, narrative: '地质勘探队队长激动得语无伦次，他指着地图上一个标记为"争议地区"的位置说："大统领，这是一百年一遇的发现！这片区域地下蕴藏着极其丰富的战略矿产——可以用来制造尖端芯片的稀有元素。初步估算储量价值超过我们国家十年GDP。但这片区域的位置很尴尬……它与邻国的边境线有争议。如果我们开采，邻国一定会抗议甚至动武。"',
+                options: [
+                    { text: 'A. 立即开采强化控制', effects: '获得宣称权；获得金钱4000；与所有国家关系-30；地主支持度+20；稳定度-3',
+                        apply: () => { const c = OTHER_COUNTRIES[rand(0, OTHER_COUNTRIES.length - 1)]; if (c) state
+                                .claims.push(c);
+                            state.money += 4000;
+                            OTHER_COUNTRIES.forEach(c2 => state.relations[c2] = clamp(state.relations[c2] -
+                                30, -100, 100));
+                            adjustGroup('landlord', 20, 0);
+                            state.stability = clamp(state.stability - 3, 0, 100); } },
+                    { text: 'B. 共同开发分享利润', effects: '所有关系+15；资本家支持度+20；获得金钱2000；稳定度+5',
+                        apply: () => { OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[
+                                c] + 15, -100, 100));
+                            adjustGroup('capitalist', 20, 0);
+                            state.money += 2000;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 国有化开采', effects: '工农支持度+15；资本家支持度-10；获得金钱5000；每回合金钱产出永久+5%',
+                        apply: () => { adjustGroup('worker', 15, 0);
+                            adjustGroup('capitalist', -10, 0);
+                            state.money += 5000;
+                            state.moneyProduction *= 1.05; } }, ] },
+            { id: 'ev12', name: '教育改革争议', cond: () => true, narrative: '教育部长是一位理想主义的学者，他在议会发表了长达两个小时的演讲："一个国家的未来取决于它的教育。如果我们的孩子上不起大学，赫国就没有未来。我提议通过新的教育法案，由国家承担所有大学学费。代价是——需要提高企业税率来筹集资金。"资本家集团的代表当场离席，抗议信像雪片一样飞向您的办公室。学生们则在街头集会支持法案。',
+                options: [
+                    { text: 'A. 通过免费教育', effects: '工农支持度+25，激进度-20；资本家激进度+25；每回合金钱产出永久-10%；每回合科技点产出永久+0.5；稳定度+5',
+                        apply: () => { adjustGroup('worker', 25, -20);
+                            adjustGroup('capitalist', 0, 25);
+                            state.moneyProduction *= 0.9;
+                            state.techProduction += 0.5;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 维持私立教育', effects: '资本家支持度+20；工农激进度+15；每回合科技点产出永久+0.2；稳定度-3',
+                        apply: () => { adjustGroup('capitalist', 20, 0);
+                            adjustGroup('worker', 0, 15);
+                            state.techProduction += 0.2;
+                            state.stability = clamp(state.stability - 3, 0, 100); } },
+                    { text: 'C. 推行职业教育', effects: '消耗金钱2000；资本家支持度+10；工农支持度+10；每回合科技点产出永久+0.3；每回合金钱产出永久+5%；稳定度+3',
+                        apply: () => { state.money -= 2000;
+                            adjustGroup('capitalist', 10, 0);
+                            adjustGroup('worker', 10, 0);
+                            state.techProduction += 0.3;
+                            state.moneyProduction *= 1.05;
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev13', name: '对外援助请求', cond: () => OTHER_COUNTRIES.some(c => (state.relations[c] ?? 50) > 50),
+                narrative: '某友好国家的大使深夜求见。这位外交官眼眶微红，声音哽咽："大统领，我的国家正面临严重的经济危机。如果我们不能在一周内获得紧急贷款，政府将被迫宣布破产。社会秩序将彻底崩溃。您是我们最后的希望。我们保证，一旦渡过难关，将永远铭记赫国的恩情。"',
+                options: [
+                    { text: 'A. 慷慨解囊3000', effects: '消耗金钱3000；关系+25；资本家支持度+10；工农支持度-5；稳定度+3',
+                        apply: () => { state.money -= 3000; const c = OTHER_COUNTRIES.find(c => (state.relations[
+                                    c] ?? 50) > 50); if (c) state.relations[c] = clamp(state.relations[c] +
+                                25, -100, 100);
+                            adjustGroup('capitalist', 10, 0);
+                            adjustGroup('worker', -5, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'B. 拒绝', effects: '关系-10；军队支持度+5；稳定度-3',
+                        apply: () => { const c = OTHER_COUNTRIES.find(c => (state.relations[c] ?? 50) > 50); if (c)
+                                state.relations[c] = clamp(state.relations[c] - 10, -100, 100);
+                            adjustGroup('military', 5, 0);
+                            state.stability = clamp(state.stability - 3, 0, 100); } },
+                    { text: 'C. 有条件援助', effects: '消耗金钱2000；关系+15；资本家支持度+15；工农支持度-5',
+                        apply: () => { state.money -= 2000; const c = OTHER_COUNTRIES.find(c => (state.relations[
+                                    c] ?? 50) > 50); if (c) state.relations[c] = clamp(state.relations[c] +
+                                15, -100, 100);
+                            adjustGroup('capitalist', 15, 0);
+                            adjustGroup('worker', -5, 0); } }, ] },
+            { id: 'ev14', name: '退伍军人抗议', cond: () => state.army > 100,
+                narrative: '一群身着旧军装的退伍军人聚集在总统府前。他们中最年轻的那个看起来不过三十岁，却在战争中失去了一条手臂。一位白发苍苍的老兵作为代表走上前，敬了一个标准的军礼，然后递上请愿书："大统领，我们曾用生命保卫这个国家。如今我们连基本生活都得不到保障。我的战友们——那些为国牺牲的人——他们的家人还在等待抚恤金。我们不是来闹事的，我们只是希望国家不要忘记我们。"',
+                options: [
+                    { text: 'A. 提高保障金', effects: '军队支持度+15，激进度-10；消耗金钱2000；工农支持度+10；稳定度+3',
+                        apply: () => { adjustGroup('military', 15, -10);
+                            state.money -= 2000;
+                            adjustGroup('worker', 10, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'B. 强制驱散', effects: '军队激进度+20；工农支持度-20；地主支持度+10；消耗金钱500；稳定度-10',
+                        apply: () => { adjustGroup('military', 0, 20);
+                            adjustGroup('worker', -20, 0);
+                            adjustGroup('landlord', 10, 0);
+                            state.money -= 500;
+                            state.stability = clamp(state.stability - 10, 0, 100); } },
+                    { text: 'C. 军人再就业计划', effects: '消耗金钱3000；军队支持度+10；工农支持度+5；每回合金钱产出永久+3%；稳定度+5',
+                        apply: () => { state.money -= 3000;
+                            adjustGroup('military', 10, 0);
+                            adjustGroup('worker', 5, 0);
+                            state.moneyProduction *= 1.03;
+                            state.stability = clamp(state.stability + 5, 0, 100); } }, ] },
+            { id: 'ev15', name: '贸易条约谈判', cond: () => state.laws.foreign === 'open',
+                narrative: '某大经济体的贸易代表团队抵达赫国，提出了一个雄心勃勃的全面贸易协定方案。首席代表在谈判桌上展示了一组数据："大统领，根据我们的测算，该协议将使赫国的出口额在未来三年内增长40%。但代价是——贵国部分传统产业将面临来自国际市场的激烈竞争。"',
+                options: [
+                    { text: 'A. 加入开放市场', effects: '所有缔约国关系+15；资本家支持度+25；地主支持度-15；每回合金钱产出永久+20%；每回合科技点产出永久-10%；稳定度+3',
+                        apply: () => { OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[
+                                c] + 15, -100, 100));
+                            adjustGroup('capitalist', 25, 0);
+                            adjustGroup('landlord', -15, 0);
+                            state.moneyProduction *= 1.2;
+                            state.techProduction *= 0.9;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'B. 保护民族产业', effects: '资本家激进度+10；工农支持度+10；每回合科技点产出永久+10%；所有关系-10',
+                        apply: () => { adjustGroup('capitalist', 0, 10);
+                            adjustGroup('worker', 10, 0);
+                            state.techProduction *= 1.1;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] - 10,
+                                -100, 100)); } },
+                    { text: 'C. 附条件加入', effects: '资本家支持度+10；工农支持度+5；每回合金钱产出永久+10%；所有关系+5；稳定度+3',
+                        apply: () => { adjustGroup('capitalist', 10, 0);
+                            adjustGroup('worker', 5, 0);
+                            state.moneyProduction *= 1.1;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 5, -
+                                100, 100));
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev16', name: '君主主义回潮', cond: () => state.laws.governance !== 'monarchy',
+                narrative: '一场精心策划的舆论运动正在悄然展开。地主阶级控制的报纸开始连篇累牍地刊登"君主制的好处"——秩序、传统、稳定。一些知识分子也在电视辩论中公开宣称："共和制度已经让这个国家分裂太久，也许我们需要一个永恒的象征来团结人民。"最让您震惊的是，连一些军队高级将领都在私下表示支持。',
+                options: [
+                    { text: 'A. 顺势举行复辟公投', effects: '地主支持度+30，激进度-40；资本家激进度+25；军队支持度+10；稳定度-10',
+                        apply: () => { adjustGroup('landlord', 30, -40);
+                            adjustGroup('capitalist', 0, 25);
+                            adjustGroup('military', 10, 0);
+                            state.stability = clamp(state.stability - 10, 0, 100); } },
+                    { text: 'B. 捍卫共和镇压', effects: '工农支持度+15；资本家支持度+10；地主激进度+35；军队数量-5；稳定度+5',
+                        apply: () => { adjustGroup('worker', 15, 0);
+                            adjustGroup('capitalist', 10, 0);
+                            adjustGroup('landlord', 0, 35);
+                            state.army = Math.max(0, state.army - 5);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 利用君主派系不予实权', effects: '地主支持度+10，激进度-15；军队支持度+5；稳定度+3',
+                        apply: () => { adjustGroup('landlord', 10, -15);
+                            adjustGroup('military', 5, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev17', name: 'AI失业危机', cond: () => state.researchedTechs.includes('ai') || state.tech > 5,
+                narrative: '人工智能的发展速度超出了所有人的预期。过去一年间，全国有三百多万个岗位被AI系统替代——从工厂流水线到银行柜台，从客服中心到物流仓库。失业率飙升到历史新高。失业工人们聚集在科技公司门口，向那些无人驾驶的送货机器人投掷石块。',
+                options: [
+                    { text: 'A. 开征机器人税', effects: '每回合金钱产出永久-15%；工农支持度+20，激进度-20；资本家激进度+20；每回合科技点产出永久+0.3；稳定度+5',
+                        apply: () => { state.moneyProduction *= 0.85;
+                            adjustGroup('worker', 20, -20);
+                            adjustGroup('capitalist', 0, 20);
+                            state.techProduction += 0.3;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 鼓励转型再培训', effects: '消耗金钱4000；每回合科技点产出永久+0.5；工农支持度+10；资本家支持度+10；稳定度+5',
+                        apply: () => { state.money -= 4000;
+                            state.techProduction += 0.5;
+                            adjustGroup('worker', 10, 0);
+                            adjustGroup('capitalist', 10, 0);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 全民基本收入试点', effects: '每回合金钱产出永久-25%；工农支持度+25，激进度-30；资本家支持度-10；稳定度+10；解锁成就未来社会',
+                        apply: () => { state.moneyProduction *= 0.75;
+                            adjustGroup('worker', 25, -30);
+                            adjustGroup('capitalist', -10, 0);
+                            state.stability = clamp(state.stability + 10, 0, 100);
+                            unlockAchievement('future_society'); } }, ] },
+            { id: 'ev18', name: '边境难民涌入', cond: () => state.wars.length > 0 || OTHER_COUNTRIES.some(c => COUNTRIES[c]
+                    ?.system === '军国主义'), narrative: '邻国的战争愈演愈烈，成千上万的平民涌向赫国边境。边境部队报告：难民营已经饱和，每天仍有数千人抵达。在一段震撼全国的电视画面中，一个难民小女孩对着镜头说："我想回家，但我的家已经被炸弹毁掉了。"人道主义组织呼吁开放边境，而国家安全部门则警告：难民中可能混有邻国间谍甚至武装分子。',
+                options: [
+                    { text: 'A. 开放接纳', effects: '工农支持度+10；军队激进度+5；消耗金钱2000；随机三国关系+10；稳定度+3',
+                        apply: () => { adjustGroup('worker', 10, 0);
+                            adjustGroup('military', 0, 5);
+                            state.money -= 2000;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 10,
+                                -100, 100));
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'B. 封锁遣返', effects: '军队支持度+10，激进度-5；地主支持度+15；邻国关系-15；工农激进度+10；稳定度-5',
+                        apply: () => { adjustGroup('military', 10, -5);
+                            adjustGroup('landlord', 15, 0);
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] - 15,
+                                -100, 100));
+                            adjustGroup('worker', 0, 10);
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 设临时难民营', effects: '消耗金钱1000；所有关系+5；工农支持度+5；资本家支持度+5；稳定度+3',
+                        apply: () => { state.money -= 1000;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 5, -
+                                100, 100));
+                            adjustGroup('worker', 5, 0);
+                            adjustGroup('capitalist', 5, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev19', name: '奇异考古发现', cond: () => true, narrative: '一支考古队在赫国南部荒漠中发掘出一座前所未见的古代遗址。遗址中央的祭坛上镌刻着一位"神王"的传说——据说这位神王曾统一大陆，拥有通天彻地的力量。消息传开后，一支狂热的宗教团体迅速崛起，他们宣称"神王将再次降临"，要求将神王信仰立为国教，将遗址设为圣地。',
+                options: [
+                    { text: 'A. 官方推崇凝聚人心', effects: '军队数量+15；每回合科技点产出永久-0.2；稳定度-5',
+                        apply: () => { state.army += 15;
+                            state.techProduction -= 0.2;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'B. 科学解释淡化', effects: '科技点+2；工农支持度-5；地主激进度+10；资本家支持度+10',
+                        apply: () => { state.tech += 2;
+                            adjustGroup('worker', -5, 0);
+                            adjustGroup('landlord', 0, 10);
+                            adjustGroup('capitalist', 10, 0); } },
+                    { text: 'C. 设为文化遗产开发旅游', effects: '获得金钱3000；地主支持度+10；资本家支持度+10；科技点-1；稳定度+5',
+                        apply: () => { state.money += 3000;
+                            adjustGroup('landlord', 10, 0);
+                            adjustGroup('capitalist', 10, 0);
+                            state.tech -= 1;
+                            state.stability = clamp(state.stability + 5, 0, 100); } }, ] },
+            { id: 'ev20', name: '全球气候峰会', cond: () => true, narrative: '全球气候峰会即将开幕，赫国作为重要成员国被要求做出减排承诺。科学家们的报告触目惊心：如果不采取行动，海平面将在五十年内上升两米，赫国的沿海地区将被淹没。但工业部门的代表坚决反对："激进减排等于给经济判死刑。我们的对手国家根本不会遵守承诺，我们单方面减排只会让自己吃亏。"',
+                options: [
+                    { text: 'A. 激进减排绿色形象', effects: '所有关系+10；工农支持度+15；资本家激进度+20；每回合金钱产出永久-20%；稳定度+5',
+                        apply: () => { OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[
+                                c] + 10, -100, 100));
+                            adjustGroup('worker', 15, 0);
+                            adjustGroup('capitalist', 0, 20);
+                            state.moneyProduction *= 0.8;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 强调发展权拒绝', effects: '资本家支持度+20；每回合金钱产出永久+10%；发达国家关系-15；工农激进度+10；稳定度-5',
+                        apply: () => { adjustGroup('capitalist', 20, 0);
+                            state.moneyProduction *= 1.1;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] - 15,
+                                -100, 100));
+                            adjustGroup('worker', 0, 10);
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 有条件承诺', effects: '所有关系+5；每回合科技点产出永久+0.3；每回合金钱产出永久-5%；资本家支持度+5；稳定度+3',
+                        apply: () => { OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[
+                                c] + 5, -100, 100));
+                            state.techProduction += 0.3;
+                            state.moneyProduction *= 0.95;
+                            adjustGroup('capitalist', 5, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev21', name: '国家分裂主义', cond: () => state.stability < 40, narrative: '南方省份的分裂主义运动愈演愈烈。地方议会公然通过了一项"自治宣言"，声称要建立独立的共和国。省长在电视讲话中说："赫国中央政府已经无法保护我们的利益。我们有权选择自己的道路。"军方报告称，该地区已经出现了武装民兵组织。',
+                options: [
+                    { text: 'A. 武力镇压', effects: '军队数量-20；军队支持度+15；工农激进度+25；稳定度+10；解锁成就国家统一维护者',
+                        apply: () => { state.army = Math.max(0, state.army - 20);
+                            adjustGroup('military', 15, 0);
+                            adjustGroup('worker', 0, 25);
+                            state.stability = clamp(state.stability + 10, 0, 100);
+                            unlockAchievement('unity_defender'); } },
+                    { text: 'B. 谈判给予有限自治', effects: '地主支持度-15；工农支持度+10；稳定度+5',
+                        apply: () => { adjustGroup('landlord', -15, 0);
+                            adjustGroup('worker', 10, 0);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'C. 发展当地经济', effects: '消耗金钱5000；稳定度+15；所有集团支持度+5；解锁成就发展促统一',
+                        apply: () => { state.money -= 5000;
+                            state.stability = clamp(state.stability + 15, 0, 100);
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g, 5,
+                                0));
+                            unlockAchievement('dev_unity'); } }, ] },
+            { id: 'ev22', name: '国际间谍丑闻', cond: () => OTHER_COUNTRIES.some(c => (state.relations[c] ?? 50) < 30),
+                narrative: '反间谍机构破获了一个隐藏在赫国政府内部多年的间谍网络。主嫌疑人是您的秘书处成员之一，他在过去三年间向某国传递了数十份机密文件。调查人员在搜查他的住所时发现了一个隐藏的地下室，里面堆满了加密通讯设备和大量现金。',
+                options: [
+                    { text: 'A. 公开驱逐展示强硬', effects: '涉事国关系-20；军队支持度+15；稳定度+5；30%概率战争威胁',
+                        apply: () => { const c = OTHER_COUNTRIES.find(c => (state.relations[c] ?? 50) < 30); if (c)
+                                state.relations[c] = clamp(state.relations[c] - 20, -100, 100);
+                            adjustGroup('military', 15, 0);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 秘密逮捕低调处理', effects: '消耗金钱2000；科技点+1',
+                        apply: () => { state.money -= 2000;
+                            state.tech += 1; } },
+                    { text: 'C. 利用渠道散布假情报', effects: '消耗金钱1500；50%概率使另一国关系-20；解锁成就情报大师',
+                        apply: () => { state.money -= 1500; if (Math.random() < 0.5) { const c1 = OTHER_COUNTRIES[
+                                    rand(0, OTHER_COUNTRIES.length - 1)]; const c2 = OTHER_COUNTRIES.find(
+                                    c => c !== c1); if (c2) state.relations[c2] = clamp(state.relations[
+                                    c2] - 20, -100, 100);
+                                unlockAchievement('intel_master'); } } }, ] },
+            { id: 'ev23', name: '经济危机', cond: () => state.groups.capitalist.support < 20 || state.stability < 35,
+                narrative: '赫国股市在开盘后十分钟内暴跌15%，触发熔断机制。银行门口排起了取款长队，民众在恐慌中挤兑。房价雪崩式下跌，多家大型企业面临破产。经济学者在电视节目中警告："这是大萧条以来最严重的经济危机。如果不采取果断行动，赫国经济可能在三个月内崩溃。"',
+                options: [
+                    { text: 'A. 紧急救市', effects: '消耗金钱8000；资本家支持度+20；工农支持度-10；稳定度+10',
+                        apply: () => { state.money -= 8000;
+                            adjustGroup('capitalist', 20, 0);
+                            adjustGroup('worker', -10, 0);
+                            state.stability = clamp(state.stability + 10, 0, 100); } },
+                    { text: 'B. 放任市场调节', effects: '资本家支持度-15；工农支持度+5；每回合金钱产出永久-15%；稳定度-10',
+                        apply: () => { adjustGroup('capitalist', -15, 0);
+                            adjustGroup('worker', 5, 0);
+                            state.moneyProduction *= 0.85;
+                            state.stability = clamp(state.stability - 10, 0, 100); } },
+                    { text: 'C. 国家计划经济干预', effects: '每回合金钱产出永久+5%；资本家支持度-20，激进度+25；工农支持度+15；每回合科技点产出永久-0.2；稳定度+5；解锁成就计划之手',
+                        apply: () => { state.moneyProduction *= 1.05;
+                            adjustGroup('capitalist', -20, 25);
+                            adjustGroup('worker', 15, 0);
+                            state.techProduction -= 0.2;
+                            state.stability = clamp(state.stability + 5, 0, 100);
+                            unlockAchievement('planned_hand'); } }, ] },
+            { id: 'ev24', name: '国际体育赛事', cond: () => true, narrative: '赫国成功获得了国际大型体育赛事的主办权。这是赫国历史上第一次举办如此规模的国际盛事。全球的目光将聚焦在这个小国。体育部长兴奋地说："大统领，这是一个展示我们国家形象的天赐良机！如果成功举办，将极大提升我们的国际声望。但预算可能相当高昂……"',
+                options: [
+                    { text: 'A. 全力举办展示形象', effects: '消耗金钱5000；稳定度+20；所有集团支持度+5；所有关系+5；解锁成就软实力',
+                        apply: () => { state.money -= 5000;
+                            state.stability = clamp(state.stability + 20, 0, 100);
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g, 5,
+                                0));
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 5,
+                                -100, 100));
+                            unlockAchievement('soft_power'); } },
+                    { text: 'B. 因安全原因放弃', effects: '所有关系-5；军队支持度+5；稳定度-5',
+                        apply: () => { OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[
+                                c] - 5, -100, 100));
+                            adjustGroup('military', 5, 0);
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 低调举办控制预算', effects: '消耗金钱2000；稳定度+8；所有集团支持度+3；所有关系+2',
+                        apply: () => { state.money -= 2000;
+                            state.stability = clamp(state.stability + 8, 0, 100);
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g, 3,
+                                0));
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 2,
+                                -100, 100)); } }, ] },
+            { id: 'ev25', name: '长老院请愿', cond: () => state.laws.governance === 'monarchy',
+                narrative: '一位银发苍苍的老者来到王宫，自称是前朝皇室的后裔。他带来了族谱、家徽和一份由多个贵族家族联名签署的请愿书，请求恢复其家族的世袭特权。老者的言辞恳切："大统领，我们的家族曾统治这片土地数百年。如今您建立了新的秩序，我们愿意效忠。但请给予我们应有的尊严——让古老的家族制度得以延续。"',
+                options: [
+                    { text: 'A. 册封荣誉贵族不给实权', effects: '地主支持度+20，激进度-20；资本家支持度+5；稳定度+5',
+                        apply: () => { adjustGroup('landlord', 20, -20);
+                            adjustGroup('capitalist', 5, 0);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 接受效忠授予要职', effects: '地主支持度+30，激进度-30；资本家支持度-10；工农激进度+20；稳定度-3；解锁成就贵族之友',
+                        apply: () => { adjustGroup('landlord', 30, -30);
+                            adjustGroup('capitalist', -10, 0);
+                            adjustGroup('worker', 0, 20);
+                            state.stability = clamp(state.stability - 3, 0, 100);
+                            unlockAchievement('noble_friend'); } },
+                    { text: 'C. 拒绝并流放', effects: '地主支持度-20，激进度+30；工农支持度+10；资本家支持度+10；稳定度+3',
+                        apply: () => { adjustGroup('landlord', -20, 30);
+                            adjustGroup('worker', 10, 0);
+                            adjustGroup('capitalist', 10, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev26', name: '网络攻击事件', cond: () => state.tech > 3, narrative: '一场大规模网络攻击同时瘫痪了赫国的电网、银行系统和政府通讯网络。攻击手法极其精密，在瘫痪系统的同时留下了明显的数字指纹——指向某个科技发达的国家。网络安全专家警告："这次攻击是国家级行为。如果放任不管，下一次攻击可能彻底摧毁我们的基础设施。"',
+                options: [
+                    { text: 'A. 公开溯源并报复', effects: '与嫌疑国关系-25；科技点+1；军队数量+10；稳定度+5；30%概率升级为战争',
+                        apply: () => { const c = OTHER_COUNTRIES[rand(0, OTHER_COUNTRIES.length - 1)]; if (c) state
+                                .relations[c] = clamp(state.relations[c] - 25, -100, 100);
+                            state.tech += 1;
+                            state.army += 10;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 加强防御低调处理', effects: '消耗金钱3000；每回合科技点产出永久+0.2；稳定度+3',
+                        apply: () => { state.money -= 3000;
+                            state.techProduction += 0.2;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'C. 推动网络安全立法', effects: '消耗金钱2000；每回合科技点产出永久+0.3；资本家支持度-10；工农支持度+10；稳定度+3',
+                        apply: () => { state.money -= 2000;
+                            state.techProduction += 0.3;
+                            adjustGroup('capitalist', -10, 0);
+                            adjustGroup('worker', 10, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev27', name: '人口老龄化危机', cond: () => state.stability > 40, narrative: '最新人口普查报告显示，赫国65岁以上人口占比已超过25%，劳动力严重萎缩。年轻人不愿生育，社会活力下降。经济学家警告："如果这种趋势持续下去，三十年后赫国将没有足够的劳动力来支撑经济。"养老院的数量已经超过学校。',
+                options: [
+                    { text: 'A. 鼓励生育发放补贴', effects: '消耗金钱5000；每回合金钱产出永久-5%；工农支持度+15；稳定度+5；5回合后每回合金钱产出+10%',
+                        apply: () => { state.money -= 5000;
+                            state.moneyProduction *= 0.95;
+                            adjustGroup('worker', 15, 0);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 引进外来劳动力', effects: '资本家支持度+20；工农支持度-15，激进度+15；每回合金钱产出永久+10%；稳定度-5',
+                        apply: () => { adjustGroup('capitalist', 20, 0);
+                            adjustGroup('worker', -15, 15);
+                            state.moneyProduction *= 1.1;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 发展自动化弥补', effects: '消耗金钱4000；每回合科技点产出永久+0.4；资本家支持度+10；工农支持度-5；稳定度+3',
+                        apply: () => { state.money -= 4000;
+                            state.techProduction += 0.4;
+                            adjustGroup('capitalist', 10, 0);
+                            adjustGroup('worker', -5, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev28', name: '地下资源枯竭', cond: () => state.groups.landlord.support > 20,
+                narrative: '位于传统矿业区的一座百年老矿宣布枯竭，数千名矿工面临失业。矿区小镇的商店纷纷关门，学校面临关闭。矿工代表来到总统府前，这些面孔黝黑粗糙的工人们哽咽着说："大统领，我们没有别的技能。矿没了，我们就什么都没有了。请帮帮我们。"',
+                options: [
+                    { text: 'A. 投入转型基金', effects: '消耗金钱4000；工农支持度+15；每回合金钱产出永久-5%',
+                        apply: () => { state.money -= 4000;
+                            adjustGroup('worker', 15, 0);
+                            state.moneyProduction *= 0.95; } },
+                    { text: 'B. 放任市场调节', effects: '工农支持度-15，激进度+20；资本家支持度+10；稳定度-8',
+                        apply: () => { adjustGroup('worker', -15, 20);
+                            adjustGroup('capitalist', 10, 0);
+                            state.stability = clamp(state.stability - 8, 0, 100); } },
+                    { text: 'C. 征用矿区建军事基地', effects: '军队数量+20；地主支持度+10；工农支持度-10；稳定度-3',
+                        apply: () => { state.army += 20;
+                            adjustGroup('landlord', 10, 0);
+                            adjustGroup('worker', -10, 0);
+                            state.stability = clamp(state.stability - 3, 0, 100); } }, ] },
+            { id: 'ev29', name: '邻国政变', cond: () => OTHER_COUNTRIES.some(c => (state.relations[c] ?? 50) > 40),
+                narrative: '一个友好国家突然发生了军事政变。原有政府被推翻，新政权由一批年轻军官组成。他们在夺取政权后的第一次电视讲话中态度模糊——没有明确表示是否会维持与赫国的友好关系。旧政府的流亡总统正在试图联系您的办公室，请求赫国支持他复辟。',
+                options: [
+                    { text: 'A. 立即承认新政权', effects: '关系-10；资本家支持度+15；稳定度+3',
+                        apply: () => { const c = OTHER_COUNTRIES.find(c => (state.relations[c] ?? 50) > 40); if (c)
+                                state.relations[c] = clamp(state.relations[c] - 10, -100, 100);
+                            adjustGroup('capitalist', 15, 0);
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'B. 支持流亡政府', effects: '关系-20；军队数量+10；地主支持度+10；稳定度-5',
+                        apply: () => { const c = OTHER_COUNTRIES.find(c => (state.relations[c] ?? 50) > 40); if (c)
+                                state.relations[c] = clamp(state.relations[c] - 20, -100, 100);
+                            state.army += 10;
+                            adjustGroup('landlord', 10, 0);
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 静观其变', effects: '稳定度-3',
+                        apply: () => { state.stability = clamp(state.stability - 3, 0, 100); } }, ] },
+            { id: 'ev30', name: '大型基建项目提案', cond: () => state.money > 8000, narrative: '议会通过了大型基建项目提案——修建一条横贯全国的高速铁路网络。工程部长向您展示规划图时激动得说不出话来，图纸上的红线像血管一样连接着赫国的每一座城市。项目支持者认为这是"百年大计"，将极大促进经济发展和区域平衡。',
+                options: [
+                    { text: 'A. 全面支持修建', effects: '消耗金钱6000；每回合金钱产出永久+15%；稳定度+5；3回合后每回合科技点产出+0.2',
+                        apply: () => { state.money -= 6000;
+                            state.moneyProduction *= 1.15;
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 分期建设控制预算', effects: '消耗金钱3000；每回合金钱产出永久+8%；稳定度+3',
+                        apply: () => { state.money -= 3000;
+                            state.moneyProduction *= 1.08;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'C. 拒绝项目节省开支', effects: '资本家支持度-10；工农支持度-5；稳定度-5',
+                        apply: () => { adjustGroup('capitalist', -10, 0);
+                            adjustGroup('worker', -5, 0);
+                            state.stability = clamp(state.stability - 5, 0, 100); } }, ] },
+            { id: 'ev31', name: '宗教冲突', cond: () => state.stability < 50, narrative: '不同宗教团体之间的紧张关系终于爆发为公开冲突。在一座具有象征意义的圣殿前，两派信众爆发了大规模械斗，造成数十人死伤。冲突迅速蔓延到全国多个城市，不同信仰的街区之间筑起了路障。',
+                options: [
+                    { text: 'A. 强力介入平息冲突', effects: '军队数量-10；军队支持度+10；稳定度+10；工农激进度+5',
+                        apply: () => { state.army = Math.max(0, state.army - 10);
+                            adjustGroup('military', 10, 0);
+                            state.stability = clamp(state.stability + 10, 0, 100);
+                            adjustGroup('worker', 0, 5); } },
+                    { text: 'B. 推动宗教对话', effects: '消耗金钱2000；稳定度+8；所有集团支持度+3',
+                        apply: () => { state.money -= 2000;
+                            state.stability = clamp(state.stability + 8, 0, 100);
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g, 3,
+                                0)); } },
+                    { text: 'C. 偏向多数派打压少数派', effects: '地主支持度+15；工农支持度-10；稳定度-10',
+                        apply: () => { adjustGroup('landlord', 15, 0);
+                            adjustGroup('worker', -10, 0);
+                            state.stability = clamp(state.stability - 10, 0, 100); } }, ] },
+            { id: 'ev32', name: '环境保护运动', cond: () => state.moneyProduction > 1500,
+                narrative: '赫国经济的高速增长伴随着严重的环境污染。河流变成了化学废料的排放渠道，城市的天空常年笼罩在灰霾之中。环保组织发起了一场大规模示威，数十万民众走上街头，要求政府限制污染企业的排放。企业主们则警告："如果现在限制生产，我们的产品将在国际市场失去竞争力。"',
+                options: [
+                    { text: 'A. 通过环保法案', effects: '资本家支持度-15，激进度+15；工农支持度+15；每回合金钱产出永久-10%；稳定度+8',
+                        apply: () => { adjustGroup('capitalist', -15, 15);
+                            adjustGroup('worker', 15, 0);
+                            state.moneyProduction *= 0.9;
+                            state.stability = clamp(state.stability + 8, 0, 100); } },
+                    { text: 'B. 经济优先暂不立法', effects: '资本家支持度+15；工农支持度-10，激进度+15；每回合金钱产出永久+5%；稳定度-5',
+                        apply: () => { adjustGroup('capitalist', 15, 0);
+                            adjustGroup('worker', -10, 15);
+                            state.moneyProduction *= 1.05;
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 推行绿色技术补贴', effects: '消耗金钱3000；每回合科技点产出永久+0.3；每回合金钱产出永久-3%；所有集团支持度+5；稳定度+5',
+                        apply: () => { state.money -= 3000;
+                            state.techProduction += 0.3;
+                            state.moneyProduction *= 0.97;
+                            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => adjustGroup(g, 5,
+                                0));
+                            state.stability = clamp(state.stability + 5, 0, 100); } }, ] },
+            { id: 'ev33', name: '科技突破', cond: () => state.tech > 4, narrative: '赫国科学家团队在量子计算领域取得了重大突破——他们成功实现了超越经典计算机的量子计算能力。这项成果在提交给国际学术期刊后引起了轰动。这是一次真正意义上的世界级科学突破，赫国的科技水平将被国际社会重新评估。',
+                options: [
+                    { text: 'A. 公开成果提升声望', effects: '科技点+2；所有关系+5；稳定度+8；资本家支持度+10',
+                        apply: () => { state.tech += 2;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 5, -
+                                100, 100));
+                            state.stability = clamp(state.stability + 8, 0, 100);
+                            adjustGroup('capitalist', 10, 0); } },
+                    { text: 'B. 保密用于军事', effects: '军队数量+30；军队支持度+20；科技点+1；稳定度+3',
+                        apply: () => { state.army += 30;
+                            adjustGroup('military', 20, 0);
+                            state.tech += 1;
+                            state.stability = clamp(state.stability + 3, 0, 100); } },
+                    { text: 'C. 商业化转化', effects: '获得金钱5000；资本家支持度+20；科技点+1；稳定度+3',
+                        apply: () => { state.money += 5000;
+                            adjustGroup('capitalist', 20, 0);
+                            state.tech += 1;
+                            state.stability = clamp(state.stability + 3, 0, 100); } }, ] },
+            { id: 'ev34', name: '通货膨胀危机', cond: () => state.moneyProduction > 2000,
+                narrative: '物价在短短一个月内上涨了20%。面包价格翻倍，燃油价格飙升，民众的积蓄正在迅速贬值。经济学者在电视上争论不休：有人建议央行加息抑制通胀，有人认为这是货币超发导致的必然结果，还有人提议彻底改革货币体系。在街头，愤怒的民众在超市门口排队抢购，货架被一扫而空。',
+                options: [
+                    { text: 'A. 央行加息抑制通胀', effects: '每回合金钱产出永久-15%；资本家支持度+10；工农支持度-15，激进度+10；稳定度+5',
+                        apply: () => { state.moneyProduction *= 0.85;
+                            adjustGroup('capitalist', 10, 0);
+                            adjustGroup('worker', -15, 10);
+                            state.stability = clamp(state.stability + 5, 0, 100); } },
+                    { text: 'B. 价格管制强行压制', effects: '每回合金钱产出永久-10%；工农支持度+10；资本家支持度-15，激进度+20；稳定度-5',
+                        apply: () => { state.moneyProduction *= 0.9;
+                            adjustGroup('worker', 10, 0);
+                            adjustGroup('capitalist', -15, 20);
+                            state.stability = clamp(state.stability - 5, 0, 100); } },
+                    { text: 'C. 推行货币改革', effects: '消耗金钱5000；每回合金钱产出永久-5%；每回合科技点产出永久+0.2；稳定度+8；解锁成就货币改革家',
+                        apply: () => { state.money -= 5000;
+                            state.moneyProduction *= 0.95;
+                            state.techProduction += 0.2;
+                            state.stability = clamp(state.stability + 8, 0, 100);
+                            unlockAchievement('currency_reformer'); } }, ] },
+            { id: 'ev35', name: '国际电影节获奖', cond: () => true, narrative: '赫国导演拍摄的政治讽刺电影意外获得了国际电影节最高奖。这部电影以犀利的笔触描绘了赫国的政治生态，既有深刻的社会批判，又充满了人性关怀。获奖消息传回国内后，引发了巨大反响。有人为赫国文化的世界影响力而自豪，也有人认为这部电影有损国家形象。',
+                options: [
+                    { text: 'A. 高调宣传提升文化影响力', effects: '消耗金钱1000；所有关系+5；稳定度+5；工农支持度+5',
+                        apply: () => { state.money -= 1000;
+                            OTHER_COUNTRIES.forEach(c => state.relations[c] = clamp(state.relations[c] + 5, -
+                                100, 100));
+                            state.stability = clamp(state.stability + 5, 0, 100);
+                            adjustGroup('worker', 5, 0); } },
+                    { text: 'B. 低调处理避免争议', effects: '军队支持度+5',
+                        apply: () => { adjustGroup('military', 5, 0); } },
+                    { text: 'C. 借机推动文化产业', effects: '消耗金钱2000；每回合金钱产出永久+5%；每回合科技点产出永久+0.1；资本家支持度+10；稳定度+8；解锁成就文化强国',
+                        apply: () => { state.money -= 2000;
+                            state.moneyProduction *= 1.05;
+                            state.techProduction += 0.1;
+                            adjustGroup('capitalist', 10, 0);
+                            state.stability = clamp(state.stability + 8, 0, 100);
+                            unlockAchievement('culture_power'); } }, ] },
+        ];
+
+        function triggerRandomEvents() {
+            const available = ALL_EVENTS.filter(e => e.cond() && !state.eventsTriggered.includes(e.id));
+            if (available.length === 0) return;
+            const selected = [];
+            const shuffled = [...available].sort(() => Math.random() - 0.5);
+            for (const ev of shuffled) {
+                if (selected.length >= 3) break;
+                if (!selected.includes(ev)) selected.push(ev);
+            }
+            state.pendingEvents = selected.map(ev => ev.id);
+            state.eventsTriggered.push(...selected.map(ev => ev.id));
+            processNextEvent();
+        }
+
+        function processNextEvent() {
+            if (state.pendingEvents.length === 0) return;
+            const evId = state.pendingEvents.shift();
+            const ev = ALL_EVENTS.find(e => e.id === evId);
+            if (!ev) { processNextEvent(); return; }
+            showEventModal(ev);
+        }
+
+        function showEventModal(ev) {
+            let optHtml = ev.options.map((opt, idx) => {
+                return `<button class="option-btn" onclick="window.applyEventOption('${ev.id}',${idx})">
+              ${opt.text}
+              <span class="effect-text">${opt.effects}</span>
+            </button>`;
+            }).join('');
+            const icon = ['📜', '⚔️', '🏭', '🔬', '🏛️', '🌍', '🗳️', '📉', '🪖', '🦠', '💎', '📚', '🤝', '🎖️', '📈', '👑',
+                '🤖', '🚸', '🏺', '🌿', '🏳️', '🕵️', '💥', '🏟️', '📜', '🖥️', '👴', '⛏️', '🔀', '🚄', '🛐', '🌳', '💡', '💸',
+                '🎬'
+            ];
+            const iconChar = icon[rand(0, icon.length - 1)];
+            showModal(`
+            <h3>${iconChar} ${ev.name}</h3>
+            <div class="event-narrative">${ev.narrative}</div>
+            <div class="modal-body">
+              ${optHtml}
+            </div>
+          `, { shelveEvent: ev.id });
+        }
+
+        window.applyEventOption = function(evId, optIdx) {
+            const ev = ALL_EVENTS.find(e => e.id === evId);
+            if (!ev || !ev.options[optIdx]) return;
+            const opt = ev.options[optIdx];
+            if (opt.apply) opt.apply();
+            logEvent('event', ev.name, opt.effects);
+            removePendingByType('event');
+            closeModal();
+            calculateProduction();
+            renderResources();
+            processNextEvent();
+        };
+
+        // ========== 日志系统 ==========
+        window.openLog = function() {
+            let html =
+                '<h3>事件日志</h3><div class="modal-body" style="max-height:55vh;overflow-y:auto;">';
+            if (state.eventLog.length === 0) html += '<p style="color:#666;">暂无记录</p>';
+            state.eventLog.forEach(entry => {
+                const typeColor = { law: '#d4a017', diplomacy: '#2980b9', war: '#c0392b', event: '#27ae60',
+                    research: '#7d3c98', election: '#e67e22', system: '#888' } [entry.type] || '#888';
+                html += `<div class="log-entry" style="border-left:3px solid ${typeColor};">
+              <span class="log-year">${entry.year}年</span>
+              <span style="color:${typeColor};">[${entry.type}]</span>
+              ${entry.description}
+              ${entry.impact?'<span style="color:#aaa;font-size:0.6rem;">('+entry.impact+')</span>':''}
+            </div>`;
+            });
+            html +=
+                '</div><div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+            showModal(html);
+        };
+
+        // ========== 成就系统 ==========
+        window.openAchievements = function() {
+            let html =
+                '<h3>成就系统</h3><div class="modal-body" style="max-height:55vh;overflow-y:auto;">';
+            const unlockedCount = Object.keys(state.achievements).length;
+            html += `<p style="color:var(--gold);font-size:0.8rem;">已解锁: ${unlockedCount}/${Object.keys(ACHIEVEMENT_DEFS).length}</p>`;
+            for (const [id, a] of Object.entries(ACHIEVEMENT_DEFS)) {
+                const unlocked = !!state.achievements[id];
+                html += `<div class="achievement-item ${unlocked?'unlocked':'locked'}">
+              <span>${unlocked?'✅':'🔒'}</span>
+              <div><strong>${a.name}</strong><br><span style="font-size:0.6rem;color:#999;">${a.desc}</span></div>
+            </div>`;
+            }
+            html +=
+                '</div><div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+            showModal(html);
+        };
+
+        // ========== 选举系统 ==========
+        function checkElection() {
+            if (state.laws.election === 'dictatorship') return;
+            if (state.year === state.nextElectionYear) {
+                const ts = totalSupport();
+                const threshold = state.laws.election === 'universal' ? 100 : 80;
+                if (ts > threshold + 15) {
+                    state.stability = clamp(state.stability + 10, 0, 100);
+                    logEvent('election', '大选大胜', `支持度${ts}，稳定度+10`);
+                    unlockAchievement('people_choice');
+                    toast('🗳️ 大选大胜！');
+                } else if (ts > threshold) {
+                    state.stability = clamp(state.stability + 10, 0, 100);
+                    logEvent('election', '大选通过', `支持度${ts}`);
+                    toast('🗳️ 大选通过');
+                } else if (ts > threshold - 5) {
+                    state.stability = clamp(state.stability - 5, 0, 100);
+                    logEvent('election', '大选险胜', `支持度${ts}，稳定度-5`);
+                    toast('🗳️ 大选险胜');
+                } else if (ts > threshold - 15) {
+                    showModal(`
+                <h3>大选民调落后</h3>
+                <div class="modal-body">支持度之和${ts}，低于门槛${threshold}。是否尝试舞弊？(¥5000，50%成功)</div>
+                <div class="modal-actions">
+                  <button class="btn btn-red" onclick="window.electionFraud()">舞弊(¥5000)</button>
+                  <button class="btn" onclick="window.electionFail()">接受失败</button>
+                </div>
+              `, { noClose: true });
+                    return;
+                } else {
+                    window.electionFail();
+                    return;
+                }
+                state.nextElectionYear += 5;
+            }
+            if (state.stability < 30 && Math.random() < 0.2) {
+                const ts = totalSupport();
+                const threshold = Math.floor((state.laws.election === 'universal' ? 100 : 80) * 0.8);
+                if (ts < threshold) {
+                    window.electionFail();
+                }
+            }
+        }
+        window.electionFraud = function() {
+            state.money -= 5000;
+            if (Math.random() < 0.5) {
+                state.stability = clamp(state.stability - 20, 0, 100);
+                logEvent('election', '选举舞弊成功', '稳定度-20');
+                unlockAchievement('gambler');
+                toast('舞弊成功！稳定度-20');
+                state.nextElectionYear += 5;
+            } else {
+                logEvent('election', '选举舞弊失败', '游戏结束');
+                window.gameOver();
+            }
+            closeModal();
+        };
+        window.electionFail = function() {
+            logEvent('election', '选举失败', '游戏结束');
+            window.gameOver();
+            closeModal();
+        };
+
+        // ========== 下一回合 ==========
+        window.nextTurn = function() {
+            if (state.gameOver || state.turnInProgress) return;
+            if (state.pendingModalQueue.length > 0) {
+                toast('您还有未处理的弹窗，请先处理完毕。');
+                window.openPendingEvent(0);
+                return;
+            }
+            state.turnInProgress = true;
+            state.turn++;
+            state.year++;
+            state.attacksThisTurn = 0;
+            state.deficitTriggeredThisTurn = false;
+            if (state.turn === 10 && !state.extended && totalSupport() > 200 && state.stability > 60) {
+                showModal(`
+              <h3>延长任期</h3>
+              <div class="modal-body">所有集团支持度之和>200且稳定度>60，可选择延长5回合。</div>
+              <div class="modal-actions">
+                <button class="btn" onclick="window.extendTurns()">延长5回合</button>
+                <button class="btn" onclick="closeModal()">不延长</button>
+              </div>
+            `);
+            }
+            applyTurnProduction();
+            if (state.money < 0 && !state.deficitTriggeredThisTurn) {
+                state.deficitTriggeredThisTurn = true;
+                state.deficitActive = true;
+                showDeficitModal(() => {
+                    continueTurnAfterDeficit();
+                });
+            } else {
+                if (state.money >= 0) {
+                    if (state.deficitActive) {
+                        state.deficitActive = false;
+                        logEvent('system', '财政赤字解除', '金钱恢复为正，赤字状态解除');
+                    }
+                }
+                continueTurnAfterDeficit();
+            }
+        };
+
+        function continueTurnAfterDeficit() {
+            updateResearch();
+            checkElection();
+            checkGroupConflicts();
+            checkRevolution();
+            checkPassiveWar();
+            checkEnclaveRevolt();
+            if (!state.gameOver) {
+                triggerRandomEvents();
+                showTurnSummary();
+            }
+            renderResources();
+            renderMap();
+            state.turnInProgress = false;
+            if (state.turn > state.maxTurns) {
+                window.gameOver();
+            }
+        }
+
+        window.extendTurns = function() {
+            state.extended = true;
+            state.maxTurns = 25;
+            toast('已延长至25回合');
+            closeModal();
+        };
+
+        function showTurnSummary() {
+            const summary = `回合${state.turn}结算：金钱+${formatNumber(state.moneyProduction)}，科技+${state.techProduction.toFixed(2)}，稳定度+${state.stabilityProduction}`;
+            logEvent('system', '回合结算', summary);
+            toast('📊 ' + summary, 2000);
+        }
+
+        function checkRevolution() {
+            ['landlord', 'capitalist', 'worker', 'military'].forEach(g => {
+                if (state.groups[g].radical > 80) {
+                    if (state.groups[g].support > 60) {
+                        logEvent('system', '革命成功', `${state.groups[g].name}革命成功`);
+                        window.gameOver();
+                    } else {
+                        state.army = Math.floor(state.army * 0.7);
+                        state.money = Math.floor(state.money * 0.7);
+                        state.stability = Math.max(0, state.stability - 30);
+                        state.groups[g].radical = 0;
+                        state.groups[g].support -= 20;
+                        ['landlord', 'capitalist', 'worker', 'military'].forEach(g2 => { if (g2 !== g) {
+                                state.groups[g2].support += 5;
+                                state.groups[g2].radical = Math.max(0, state.groups[g2].radical -
+                                    10); } });
+                        unlockAchievement('iron_fist');
+                        logEvent('system', '革命失败', `镇压${state.groups[g].name}革命`);
+                        toast('🛡️ 革命已被镇压');
+                    }
+                }
+            });
+        }
+
+        function checkPassiveWar() {
+            OTHER_COUNTRIES.forEach(c => {
+                if (state.wars.includes(c)) return;
+                const rel = state.relations[c] ?? 50;
+                if (rel < 0) {
+                    let prob = Math.abs(rel) / 200;
+                    if (state.army < 30) prob *= 2;
+                    if (state.researchedTechs.includes('nuke')) prob *= 0.5;
+                    if (state.deficitActive) prob *= 1.3;
+                    if (Math.random() < prob) {
+                        state.wars.push(c);
+                        logEvent('war', '被动战争', `${COUNTRIES[c]?.name}向您宣战`);
+                        toast('⚠️ ' + COUNTRIES[c]?.name + '宣战！');
+                        showModal(`
+                  <h3>被动宣战</h3>
+                  <div class="modal-body">${COUNTRIES[c]?.name}向赫国宣战！选择应对：</div>
+                  <div class="modal-actions">
+                    <button class="btn btn-red" onclick="window.passiveWarFight('${c}')">迎战</button>
+                    <button class="btn" onclick="window.passiveWarSummon('${c}')">求和(¥5000)</button>
+                    <button class="btn" onclick="window.passiveWarCede('${c}')">割地求和</button>
+                  </div>
+                `);
+                    }
+                }
+            });
+        }
+        window.passiveWarFight = function(c) { closeModal();
+            toast('已迎战');
+            renderResources(); };
+        window.passiveWarSummon = function(c) { if (state.money < 5000) { toast('金钱不足');
+                closeModal();
+                window.passiveWarFight(c); return; } state.money -= 5000;
+            state.wars = state.wars.filter(w => w !== c);
+            state.relations[c] = 0;
+            closeModal();
+            toast('已求和');
+            renderResources(); };
+        window.passiveWarCede = function(c) {
+            const myCell = state.mapCells.find(mc => mc.country === 'rui' && mc.type === 'land');
+            if (myCell) { myCell.country = c;
+                myCell.occupiedBy = null;
+                myCell.building = null; }
+            state.stability = Math.max(0, state.stability - 20);
+            state.wars = state.wars.filter(w => w !== c);
+            closeModal();
+            renderMap();
+            updateFlyingStatus();
+            toast('已割地求和');
+            renderResources();
+        };
+
+        function checkEnclaveRevolt() {
+            state.mapCells.forEach(c => {
+                if (c.country === 'rui' && c.flying && c.building !== 'fort') {
+                    const baseProb = state.deficitActive ? 0.30 : 0.15;
+                    if (Math.random() < baseProb) {
+                        state.stability = Math.max(0, state.stability - 5);
+                        logEvent('system', '飞地独立运动', `${c.id}飞地爆发独立运动，稳定度-5`);
+                    }
+                }
+            });
+        }
+
+        // ========== 游戏结束 ==========
+        window.gameOver = function() {
+            if (state.gameOver) return;
+            state.gameOver = true;
+            const score = calculateScore();
+            const rating = score >= 500 ? '一代明君' : (score >= 350 ? '合格统治者' : (score >= 200 ? '勉强维系' :
+                '历史遗忘'));
+            const unlockedAchievements = Object.keys(state.achievements).length;
+            showModal(`
+            <h3>游戏结束</h3>
+            <div class="modal-body" style="text-align:center;">
+              <p style="font-size:1.2rem;color:var(--gold);">综合评分: ${score}</p>
+              <p style="font-size:1.5rem;margin:0.5rem 0;">评级: ${rating}</p>
+              <p>存续回合: ${state.turn} | 稳定度: ${Math.round(state.stability)} | 总支持度: ${totalSupport()} | 科技: ${parseFloat(state.tech.toFixed(1))}</p>
+              <p>军队: ${Math.round(state.army)} | 金钱: ${formatNumber(state.money)} | 成就: ${unlockedAchievements}个</p>
+              <hr style="margin:0.8rem 0;border-color:#444;">
+              <p style="font-size:0.8rem;color:#aaa;">永琅游戏 - 大统领</p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-gold-solid" onclick="location.reload()">重新开始</button>
+            </div>
+          `, { noClose: true });
+            logEvent('system', '游戏结束', `评分${score} (${rating})`);
+        };
+
+        function calculateScore() {
+            const achievementsCount = Object.keys(state.achievements).length;
+            return Math.floor(state.turn * 10 + state.stability * 0.5 + totalSupport() * 0.3 + state.tech * 5 + state
+                .army * 0.2 + state.money * 0.01 + achievementsCount * 15);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderResources();
+            updatePendingBtn();
+        });
+
+        window.adjustGroup = adjustGroup;
+        window.renderResources = renderResources;
+        window.calculateProduction = calculateProduction;
+        window.closeModal = closeModal;
+        window.processNextEvent = processNextEvent;
+        window.formatNumber = formatNumber;
+        window.removePendingByType = removePendingByType;
+        window.updatePendingBtn = updatePendingBtn;
+    </script>
+</body>
+</html>
